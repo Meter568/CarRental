@@ -1,0 +1,137 @@
+Table brands [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	title varchar(255) [ not null, unique ]
+	country_id integer [ not null ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table countries [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	title varchar(255) [ not null, unique ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table types [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	title varchar(255) [ not null, unique ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table cars [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	brand_id integer [ not null ]
+	model varchar(255) [ not null ]
+	type_id integer [ not null ]
+	year integer [ not null ]
+	color varchar(100) [ not null ]
+	engine_id integer [ not null ]
+	transmission_type varchar(255) [ not null ]
+	seats integer [ not null ]
+	vin varchar(17) [ not null, unique ]
+	license_plate varchar(20) [ not null, unique ]
+	price_per_day decimal(10,2) [ not null ]
+	image varchar(255)
+	description text
+	is_available boolean [ not null, default: true ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table users [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	full_name varchar(255) [ not null ]
+	email varchar(255) [ not null, unique ]
+	password varchar(255) [ not null ]
+	role varchar(255) [ not null ]
+	is_blocked boolean [ not null, default: false ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table locations [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	city varchar(255) [ not null ]
+	street varchar(255) [ not null ]
+	building_number integer [ not null ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table rentals [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	user_id integer [ not null ]
+	car_id integer [ not null ]
+	status varchar(255) [ not null ]
+	total_amount decimal(10,2) [ not null ]
+	location_id integer [ not null ]
+	pick_up_date timestamp [ not null ]
+	return_date timestamp [ not null ]
+	updated_at timestamp [ not null ]
+	created_at timestamp [ not null ]
+}
+
+Table verification_codes [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	email varchar(255) [ not null ]
+	code varchar(255) [ not null ]
+	type varchar(255) [ not null ]
+	expires_at timestamp [ not null ]
+	is_used boolean [ not null, default: false ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table payments [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	rental_id integer [ not null ]
+	amount decimal(10,2) [ not null ]
+	currency varchar(3) [ not null ]
+	payment_method varchar(255) [ not null ]
+	stripe_payment_intent_id varchar(255) [ unique ]
+	status varchar(255) [ not null ]
+	paid_at timestamp
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table engines [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	title varchar(255) [ not null, unique ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Ref fk_brand_country_id_country {
+	brands.country_id > countries.id [ delete: no action, update: no action ]
+}
+
+Ref fk_cars_brand_id_brands {
+	cars.brand_id > brands.id [ delete: no action, update: no action ]
+}
+
+Ref fk_cars_type_id_types {
+	cars.type_id > types.id [ delete: no action, update: no action ]
+}
+
+Ref fk_users_id_books {
+	users.id < rentals.user_id [ delete: no action, update: no action ]
+}
+
+Ref fk_cars_id_books {
+	cars.id < rentals.car_id [ delete: no action, update: no action ]
+}
+
+Ref fk_engines_id_cars {
+	engines.id < cars.engine_id [ delete: no action, update: no action ]
+}
+
+Ref fk_rentals_id_payments {
+	rentals.id < payments.rental_id [ delete: no action, update: no action ]
+}
+
+Ref fk_locations_id_rentals {
+	locations.id < rentals.location_id [ delete: no action, update: no action ]
+}
