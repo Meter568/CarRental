@@ -17,6 +17,9 @@ module.exports = (sequelize, DataTypes) => {
                 unique: true,
                 allowNull: false,
             },
+            image: {
+                type: DataTypes.STRING,
+            },
         },
         {
             sequelize,

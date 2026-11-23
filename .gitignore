@@ -1,6 +1,8 @@
 node_modules/
 important.txt
 
+server/public/images
+
 .*
 !.gitignore
 !.sequelizerc

@@ -1,1 +1,13 @@
-[]
+[
+  "20261121173910-create-country.js",
+  "20261121174334-create-brand.js",
+  "20261121180732-create-type.js",
+  "20261121180921-create-engine.js",
+  "20261121181136-create-transmission.js",
+  "20261121181253-create-car.js",
+  "20261121183347-create-user.js",
+  "20261121185313-create-location.js",
+  "20261121185944-create-rental.js",
+  "20261121191222-create-payment.js",
+  "20261121193044-create-verification-code.js"
+]
