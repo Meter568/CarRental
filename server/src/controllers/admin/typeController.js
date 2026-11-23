@@ -1,9 +1,9 @@
 const path = require('path');
 const createHttpError = require('http-errors');
 
-const { Type, sequelize } = require('../db/models');
-const { staticPath } = require('../config/staticConfig');
-const deleteFile = require('../utils/deleteFile');
+const { Type, sequelize } = require('../../db/models');
+const { staticPath } = require('../../config/staticConfig');
+const deleteFile = require('../../utils/deleteFile');
 
 class TypeController {
     async createType(req, res, next) {

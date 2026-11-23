@@ -1,13 +1,13 @@
 const createHttpError = require('http-errors');
-const { Transmission, sequelize } = require('../db/models');
+const { Country, sequelize } = require('../../db/models');
 
-class TransmissionController {
-    async createTransmission(req, res, next) {
+class CountryController {
+    async createCountry(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const { body } = req;
-            const createdTransmission = await Transmission.create(body, { raw: true, transaction: t });
-            res.status(201).send(createdTransmission);
+            const createdCountry = await Country.create(body, { raw: true, transaction: t });
+            res.status(201).send(createdCountry);
             await t.commit();
         } catch (error) {
             await t.rollback();
@@ -15,19 +15,19 @@ class TransmissionController {
         }
     }
 
-    async getTransmissions(req, res, next) {
+    async getCountries(req, res, next) {
         try {
-            const transmissions = await Transmission.findAll({
+            const countries = await Country.findAll({
                 raw: true,
                 order: ['id'],
             });
-            res.status(200).send(transmissions);
+            res.status(200).send(countries);
         } catch (error) {
             next(error);
         }
     }
 
-    async updateTransmission(req, res, next) {
+    async updateCountry(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const {
@@ -35,7 +35,7 @@ class TransmissionController {
                 params: { id },
             } = req;
 
-            const [count, [updatedTransmission]] = await Transmission.update(body, {
+            const [count, [updatedCountry]] = await Country.update(body, {
                 where: {
                     id,
                 },
@@ -46,10 +46,10 @@ class TransmissionController {
 
             if (count === 0) {
                 await t.rollback();
-                return next(createHttpError(404, 'Transmission not found ):'));
+                return next(createHttpError(404, 'Country not found ):'));
             }
 
-            res.status(200).send(updatedTransmission);
+            res.status(200).send(updatedCountry);
             await t.commit();
         } catch (error) {
             await t.rollback();
@@ -57,16 +57,16 @@ class TransmissionController {
         }
     }
 
-    async deleteTransmission(req, res, next) {
+    async deleteCountry(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const {
                 params: { id },
             } = req;
-            const count = await Transmission.destroy({ where: { id }, transaction: t });
+            const count = await Country.destroy({ where: { id }, transaction: t });
             if (!count) {
                 await t.rollback();
-                return next(createHttpError(404, 'Transmission not found ):'));
+                return next(createHttpError(404, 'Country not found ):'));
             }
             res.status(204).end();
             await t.commit();
@@ -77,4 +77,4 @@ class TransmissionController {
     }
 }
 
-module.exports = new TransmissionController();
+module.exports = new CountryController();

@@ -1,5 +1,5 @@
 const createHttpError = require('http-errors');
-const { Country, Brand, sequelize } = require('../db/models');
+const { Country, Brand, sequelize } = require('../../db/models');
 
 class BrandController {
     async createBrand(req, res, next) {

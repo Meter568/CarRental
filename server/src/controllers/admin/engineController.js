@@ -1,13 +1,13 @@
 const createHttpError = require('http-errors');
-const { Country, sequelize } = require('../db/models');
+const { Engine, sequelize } = require('../../db/models');
 
-class CountryController {
-    async createCountry(req, res, next) {
+class EngineController {
+    async createEngine(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const { body } = req;
-            const createdCountry = await Country.create(body, { raw: true, transaction: t });
-            res.status(201).send(createdCountry);
+            const createdEngine = await Engine.create(body, { raw: true, transaction: t });
+            res.status(201).send(createdEngine);
             await t.commit();
         } catch (error) {
             await t.rollback();
@@ -15,19 +15,19 @@ class CountryController {
         }
     }
 
-    async getCountries(req, res, next) {
+    async getEngines(req, res, next) {
         try {
-            const countries = await Country.findAll({
+            const engines = await Engine.findAll({
                 raw: true,
                 order: ['id'],
             });
-            res.status(200).send(countries);
+            res.status(200).send(engines);
         } catch (error) {
             next(error);
         }
     }
 
-    async updateCountry(req, res, next) {
+    async updateEngine(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const {
@@ -35,7 +35,7 @@ class CountryController {
                 params: { id },
             } = req;
 
-            const [count, [updatedCountry]] = await Country.update(body, {
+            const [count, [updatedEngine]] = await Engine.update(body, {
                 where: {
                     id,
                 },
@@ -46,10 +46,10 @@ class CountryController {
 
             if (count === 0) {
                 await t.rollback();
-                return next(createHttpError(404, 'Country not found ):'));
+                return next(createHttpError(404, 'Engine not found ):'));
             }
 
-            res.status(200).send(updatedCountry);
+            res.status(200).send(updatedEngine);
             await t.commit();
         } catch (error) {
             await t.rollback();
@@ -57,16 +57,16 @@ class CountryController {
         }
     }
 
-    async deleteCountry(req, res, next) {
+    async deleteEngine(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const {
                 params: { id },
             } = req;
-            const count = await Country.destroy({ where: { id }, transaction: t });
+            const count = await Engine.destroy({ where: { id }, transaction: t });
             if (!count) {
                 await t.rollback();
-                return next(createHttpError(404, 'Country not found ):'));
+                return next(createHttpError(404, 'Engine not found ):'));
             }
             res.status(204).end();
             await t.commit();
@@ -77,4 +77,4 @@ class CountryController {
     }
 }
 
-module.exports = new CountryController();
+module.exports = new EngineController();

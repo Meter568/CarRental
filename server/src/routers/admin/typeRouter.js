@@ -1,9 +1,9 @@
 const { Router } = require('express');
 
-const typeController = require('../controllers/typeController');
+const typeController = require('../../controllers/admin/typeController');
 const {
     upload: { uploadTypeImages },
-} = require('../middlewares');
+} = require('../../middlewares');
 
 const router = new Router();
 

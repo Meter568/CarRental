@@ -1,2 +1,2 @@
-export { baseUrl } from './apiConfig';
+export { baseUrl, baseUrlAdmin, baseUrlStatic } from './apiConfig';
 export { theme } from './theme';

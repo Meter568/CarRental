@@ -1,6 +1,6 @@
 const { Router } = require('express');
 
-const countryController = require('../controllers/countryController');
+const countryController = require('../../controllers/admin/countryController');
 
 const router = new Router();
 

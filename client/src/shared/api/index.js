@@ -1,1 +1,1 @@
-export { getCars, getTypes } from './instance';
+export { getCars, getTypes, getFeaturedCars } from './instanceApi';

@@ -1,6 +1,6 @@
 const { Router } = require('express');
 
-const engineController = require('../controllers/engineController');
+const engineController = require('../../controllers/admin/engineController');
 
 const router = new Router();
 

@@ -1,9 +1,9 @@
 const { Router } = require('express');
 
-const carController = require('../controllers/carController');
+const carController = require('../../controllers/admin/carController');
 const {
     upload: { uploadCarImages },
-} = require('../middlewares');
+} = require('../../middlewares');
 
 const router = new Router();
 

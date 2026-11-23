@@ -1,9 +1,9 @@
 const path = require('path');
 const createHttpError = require('http-errors');
 
-const { Car, Brand, Type, Engine, Transmission, sequelize } = require('../db/models');
-const { staticPath } = require('../config/staticConfig');
-const deleteFile = require('../utils/deleteFile');
+const { Car, Brand, Type, Engine, Transmission, sequelize } = require('../../db/models');
+const { staticPath } = require('../../config/staticConfig');
+const deleteFile = require('../../utils/deleteFile');
 
 class CarController {
     async createCar(req, res, next) {
@@ -26,7 +26,14 @@ class CarController {
         try {
             const cars = await Car.findAll({
                 order: ['id'],
-                attributes: { exclude: ['brandId', 'typeId', 'engineId', 'transmissionId'] },
+                attributes: {
+                    exclude: [
+                        'brandId',
+                        'typeId',
+                        'engineId',
+                        'transmissionId',
+                    ],
+                },
                 include: [
                     {
                         model: Brand,

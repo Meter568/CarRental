@@ -2,11 +2,11 @@ import { Box, Typography } from '@mui/material';
 import GroupIcon from '@mui/icons-material/Group';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
+import { baseUrlStatic } from '../../../shared/config';
 
 function CarCard({ car }) {
     return (
         <Box
-            key={car.id}
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -29,7 +29,7 @@ function CarCard({ car }) {
             >
                 <Box
                     component="img"
-                    src={`http://localhost:5000/images/cars/${car.image}`}
+                    src={`${baseUrlStatic}/cars/${car.image}`}
                     alt={`${car.brand} ${car.model}`}
                     sx={{
                         width: '100%',
@@ -126,14 +126,6 @@ function CarCard({ car }) {
                         }}
                     >
                         <LocalGasStationIcon fontSize="small" /> {car.engine}
-                    </Typography>
-                </Box>
-                <Box sx={{ pt: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
-                    <Typography sx={{ fontSize: 12, color: 'text.secondary', overflowWrap: 'anywhere' }}>
-                        VIN: {car.vin}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                        License plate: {car.licensePlate}
                     </Typography>
                 </Box>
             </Box>

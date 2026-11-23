@@ -59,7 +59,12 @@ function CarsList() {
                     {error.message || 'Failed to load vehicles.'}
                 </Typography>
             ) : (
-                cars.map((c) => <CarCard car={c} />)
+                cars.map((c) => (
+                    <CarCard
+                        key={c.id}
+                        car={c}
+                    />
+                ))
             )}
         </Box>
     );

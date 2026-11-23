@@ -1,13 +1,13 @@
 const createHttpError = require('http-errors');
-const { Engine, sequelize } = require('../db/models');
+const { Transmission, sequelize } = require('../../db/models');
 
-class EngineController {
-    async createEngine(req, res, next) {
+class TransmissionController {
+    async createTransmission(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const { body } = req;
-            const createdEngine = await Engine.create(body, { raw: true, transaction: t });
-            res.status(201).send(createdEngine);
+            const createdTransmission = await Transmission.create(body, { raw: true, transaction: t });
+            res.status(201).send(createdTransmission);
             await t.commit();
         } catch (error) {
             await t.rollback();
@@ -15,19 +15,19 @@ class EngineController {
         }
     }
 
-    async getEngines(req, res, next) {
+    async getTransmissions(req, res, next) {
         try {
-            const engines = await Engine.findAll({
+            const transmissions = await Transmission.findAll({
                 raw: true,
                 order: ['id'],
             });
-            res.status(200).send(engines);
+            res.status(200).send(transmissions);
         } catch (error) {
             next(error);
         }
     }
 
-    async updateEngine(req, res, next) {
+    async updateTransmission(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const {
@@ -35,7 +35,7 @@ class EngineController {
                 params: { id },
             } = req;
 
-            const [count, [updatedEngine]] = await Engine.update(body, {
+            const [count, [updatedTransmission]] = await Transmission.update(body, {
                 where: {
                     id,
                 },
@@ -46,10 +46,10 @@ class EngineController {
 
             if (count === 0) {
                 await t.rollback();
-                return next(createHttpError(404, 'Engine not found ):'));
+                return next(createHttpError(404, 'Transmission not found ):'));
             }
 
-            res.status(200).send(updatedEngine);
+            res.status(200).send(updatedTransmission);
             await t.commit();
         } catch (error) {
             await t.rollback();
@@ -57,16 +57,16 @@ class EngineController {
         }
     }
 
-    async deleteEngine(req, res, next) {
+    async deleteTransmission(req, res, next) {
         const t = await sequelize.transaction();
         try {
             const {
                 params: { id },
             } = req;
-            const count = await Engine.destroy({ where: { id }, transaction: t });
+            const count = await Transmission.destroy({ where: { id }, transaction: t });
             if (!count) {
                 await t.rollback();
-                return next(createHttpError(404, 'Engine not found ):'));
+                return next(createHttpError(404, 'Transmission not found ):'));
             }
             res.status(204).end();
             await t.commit();
@@ -77,4 +77,4 @@ class EngineController {
     }
 }
 
-module.exports = new EngineController();
+module.exports = new TransmissionController();

@@ -2,7 +2,8 @@ import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTypesThunk } from '../../../entities/types/model/typeSlice';
-import { CarsList } from '../../../widgets/CarsList';
+import { FeaturedCarsList } from '../../../widgets/CarsList';
+import { baseUrlStatic } from '../../../shared/config';
 
 export function HomePage() {
     const dispatch = useDispatch();
@@ -149,7 +150,7 @@ export function HomePage() {
                                 </Typography>
                                 <Box
                                     component="img"
-                                    src={`http://localhost:5000/images/types/${t.image}`}
+                                    src={`${baseUrlStatic}/types/${t.image}`}
                                     alt={t.title}
                                     sx={{
                                         width: '100%',
@@ -171,7 +172,7 @@ export function HomePage() {
                 >
                     Featured Vehicles
                 </Typography>
-                <CarsList />
+                <FeaturedCarsList />
             </Box>
         </Box>
     );
