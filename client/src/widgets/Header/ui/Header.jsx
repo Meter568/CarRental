@@ -1,4 +1,4 @@
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { AppBar, Box, Button, InputAdornment, Link as MuiLink, TextField, Toolbar } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 
@@ -11,6 +11,7 @@ const navLinkSx = {
 };
 
 function Header() {
+    const navigate = useNavigate();
     return (
         <AppBar
             component="header"
@@ -124,6 +125,7 @@ function Header() {
                             whiteSpace: 'nowrap',
                             '&:hover': { bgcolor: '#2d984a' },
                         }}
+                        onClick={() => navigate('/signin')}
                     >
                         Login
                     </Button>

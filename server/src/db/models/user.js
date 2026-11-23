@@ -25,6 +25,9 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.STRING,
                 allowNull: false,
             },
+            image: {
+                type: DataTypes.STRING,
+            },
             role: {
                 type: DataTypes.ENUM('super_admin', 'admin', 'user'),
                 allowNull: false,
