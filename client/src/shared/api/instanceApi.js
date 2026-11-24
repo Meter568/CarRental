@@ -19,3 +19,8 @@ export const registerUser = (data) => httpClient.post('/users/registration', dat
 export const refreshUser = () => httpClient.post('/users/refresh');
 
 export const logoutUser = () => httpClient.post('/users/logout');
+
+export const updateUser = (body, accessToken) =>
+    httpClient.put('/users/update', body, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+    });

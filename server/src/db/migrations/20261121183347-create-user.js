@@ -18,6 +18,14 @@ module.exports = {
                 unique: true,
                 allowNull: false,
             },
+            age: {
+                type: Sequelize.INTEGER,
+                allowNull: false,
+            },
+            sex: {
+                type: Sequelize.ENUM('male', 'female', 'helicopter'),
+                allowNull: false,
+            },
             password: {
                 type: Sequelize.STRING,
                 allowNull: false,
@@ -45,6 +53,7 @@ module.exports = {
     },
     async down(queryInterface, Sequelize) {
         await queryInterface.dropTable('users');
+        await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_users_sex";');
         await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_users_role";');
     },
 };

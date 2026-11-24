@@ -3,7 +3,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import { ErrorMessage, Form, Formik } from 'formik';
-import { Box, Button, FormHelperText, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import {
+    Box,
+    Button,
+    FormControl,
+    FormHelperText,
+    IconButton,
+    InputAdornment,
+    InputLabel,
+    MenuItem,
+    Select,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 
 import { initialValues } from '../model/initialValues';
@@ -27,14 +40,8 @@ function RegisterForm() {
     };
 
     const handleSubmit = async (values, { setSubmitting, resetForm }) => {
-        const credentials = {
-            fullName: values.fullName,
-            email: values.email,
-            password: values.password,
-        };
-
         try {
-            const { accessToken } = await dispatch(registerUserThunk(credentials)).unwrap();
+            const { accessToken } = await dispatch(registerUserThunk(values)).unwrap();
 
             localStorage.setItem('accessToken', accessToken);
 
@@ -78,6 +85,29 @@ function RegisterForm() {
                     <Box>
                         <TextField
                             fullWidth
+                            label="Age"
+                            variant="outlined"
+                            name="age"
+                            value={values.age}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            error={Boolean(touched.age && errors.age)}
+                        />
+                        <ErrorMessage
+                            name="age"
+                            render={(message) => (
+                                <FormHelperText
+                                    error
+                                    sx={{ mt: 0.75, mx: 1, fontSize: '0.8rem', fontWeight: 500 }}
+                                >
+                                    {message}
+                                </FormHelperText>
+                            )}
+                        />
+                    </Box>
+                    <Box>
+                        <TextField
+                            fullWidth
                             label="Email"
                             variant="outlined"
                             name="email"
@@ -88,6 +118,34 @@ function RegisterForm() {
                         />
                         <ErrorMessage
                             name="email"
+                            render={(message) => (
+                                <FormHelperText
+                                    error
+                                    sx={{ mt: 0.75, mx: 1, fontSize: '0.8rem', fontWeight: 500 }}
+                                >
+                                    {message}
+                                </FormHelperText>
+                            )}
+                        />
+                    </Box>
+                    <Box>
+                        <FormControl fullWidth>
+                            <InputLabel id="profile-sex-label">Sex</InputLabel>
+                            <Select
+                                labelId="profile-sex-label"
+                                value={values.sex}
+                                label="Sex"
+                                name="sex"
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                            >
+                                <MenuItem value="male">Male</MenuItem>
+                                <MenuItem value="female">Female</MenuItem>
+                                <MenuItem value="helicopter">Helicopter</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <ErrorMessage
+                            name="sex"
                             render={(message) => (
                                 <FormHelperText
                                     error

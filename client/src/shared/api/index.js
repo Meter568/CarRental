@@ -1,1 +1,10 @@
-export { getCars, getTypes, getFeaturedCars, loginUser, registerUser, refreshUser, logoutUser } from './instanceApi';
+export {
+    getCars,
+    getTypes,
+    getFeaturedCars,
+    loginUser,
+    registerUser,
+    refreshUser,
+    logoutUser,
+    updateUser,
+} from './instanceApi';

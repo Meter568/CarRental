@@ -30,7 +30,7 @@ function LoginForm() {
             resetForm();
             navigate('/');
         } catch (error) {
-            toast.error(error.message || 'Login failed');
+            toast.error(error || 'Login failed');
         } finally {
             setSubmitting(false);
         }

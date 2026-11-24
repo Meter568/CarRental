@@ -45,6 +45,18 @@ export const logoutUserThunk = createAsyncThunk(`${USER_SLICE_NAME}/logout`, asy
     await API.logoutUser();
 });
 
+export const updateUserThunk = createAsyncThunk(
+    `${USER_SLICE_NAME}/update`,
+    async ({ formData, accessToken }, { rejectWithValue }) => {
+        try {
+            const { data } = await API.updateUser(formData, accessToken);
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.[0]?.message || 'Session expired');
+        }
+    },
+);
+
 const userSlice = createSlice({
     name: USER_SLICE_NAME,
     initialState,
@@ -110,6 +122,18 @@ const userSlice = createSlice({
             state.isAuthenticated = false;
             state.data = {};
             localStorage.removeItem('accessToken');
+        });
+        builder.addCase(updateUserThunk.pending, (state) => {
+            state.isFetching = true;
+            state.error = null;
+        });
+        builder.addCase(updateUserThunk.fulfilled, (state, { payload }) => {
+            state.isFetching = false;
+            state.data = payload;
+        });
+        builder.addCase(updateUserThunk.rejected, (state, { payload }) => {
+            state.isFetching = false;
+            state.error = payload;
         });
     },
 });

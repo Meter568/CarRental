@@ -4,6 +4,7 @@ import { HomePage } from '../../pages/Home';
 import AuthLayout from '../layouts/AuthLayout';
 import { RegisterPage } from '../../pages/Register';
 import { LoginPage } from '../../pages/Login';
+import { ProfilePage } from '../../pages/Profile';
 
 const router = createBrowserRouter([
     {
@@ -12,6 +13,10 @@ const router = createBrowserRouter([
             {
                 path: '/',
                 element: <HomePage />,
+            },
+            {
+                path: '/profile',
+                element: <ProfilePage />,
             },
         ],
     },

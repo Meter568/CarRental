@@ -21,6 +21,14 @@ module.exports = (sequelize, DataTypes) => {
                 unique: true,
                 allowNull: false,
             },
+            age: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            sex: {
+                type: DataTypes.ENUM('male', 'female', 'helicopter'),
+                allowNull: false,
+            },
             password: {
                 type: DataTypes.STRING,
                 allowNull: false,

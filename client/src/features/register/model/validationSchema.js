@@ -2,7 +2,9 @@ import * as yup from 'yup';
 
 export const registerSchema = yup.object({
     fullName: yup.string().required('Full name is required!'),
+    age: yup.number().required('Age is required!'),
     email: yup.string().email('Invalid email format!').required('Email is required!'),
+    sex: yup.string().oneOf(['male', 'female', 'helicopter'], 'Invalid role selected').required(),
     password: yup.string().required('Password is required!'),
     confirmPassword: yup
         .string()

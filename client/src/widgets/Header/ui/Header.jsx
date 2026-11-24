@@ -1,7 +1,22 @@
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { AppBar, Box, Button, InputAdornment, Link as MuiLink, TextField, Toolbar } from '@mui/material';
+import {
+    AppBar,
+    Box,
+    Button,
+    IconButton,
+    InputAdornment,
+    Link as MuiLink,
+    Menu,
+    MenuItem,
+    TextField,
+    Toolbar,
+    Typography,
+} from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { useDispatch, useSelector } from 'react-redux';
+import { useState } from 'react';
+
 import { baseUrlStatic } from '../../../shared/config';
 import { logoutUserThunk } from '../../../entities/user';
 
@@ -16,10 +31,14 @@ const navLinkSx = {
 function Header() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const [userMenuAnchor, setUserMenuAnchor] = useState(null);
 
     const { data, isAuthenticated, isFetching } = useSelector((state) => state.userData);
 
+    const handleUserMenuClose = () => setUserMenuAnchor(null);
+
     const handleLogout = async () => {
+        handleUserMenuClose();
         await dispatch(logoutUserThunk());
         navigate('/');
     };
@@ -128,28 +147,64 @@ function Header() {
                         }}
                     />
                     {isAuthenticated ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box
-                                component="img"
-                                src={`${baseUrlStatic}/users/${data.image}`}
-                                alt={data.fullName}
-                                sx={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }}
-                            />
-                            <Button
-                                variant="contained"
-                                disabled={isFetching}
-                                sx={{
-                                    bgcolor: '#35ad55',
-                                    color: '#081627',
-                                    fontWeight: 700,
-                                    whiteSpace: 'nowrap',
-                                    '&:hover': { bgcolor: '#2d984a' },
-                                }}
-                                onClick={handleLogout}
+                        <>
+                            <IconButton
+                                aria-label="Open user menu"
+                                aria-controls={userMenuAnchor ? 'user-menu' : undefined}
+                                aria-haspopup="true"
+                                aria-expanded={userMenuAnchor ? 'true' : undefined}
+                                onClick={(event) => setUserMenuAnchor(event.currentTarget)}
+                                sx={{ p: 0.5 }}
                             >
-                                {isFetching ? 'Logout...' : 'Logout'}
-                            </Button>
-                        </Box>
+                                <Box
+                                    component="img"
+                                    src={`${baseUrlStatic}/users/${data.image}`}
+                                    alt={data.fullName}
+                                    sx={{
+                                        width: 44,
+                                        height: 44,
+                                        borderRadius: '50%',
+                                        objectFit: 'cover',
+                                    }}
+                                />
+                            </IconButton>
+                            <Menu
+                                id="user-menu"
+                                anchorEl={userMenuAnchor}
+                                open={Boolean(userMenuAnchor)}
+                                onClose={handleUserMenuClose}
+                                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                            >
+                                <MenuItem
+                                    component={RouterLink}
+                                    to="/profile"
+                                    onClick={handleUserMenuClose}
+                                >
+                                    Profile
+                                </MenuItem>
+                                <MenuItem
+                                    component={RouterLink}
+                                    to="/bookings"
+                                    onClick={handleUserMenuClose}
+                                >
+                                    My Bookings
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={handleLogout}
+                                    disabled={isFetching}
+                                    sx={{
+                                        color: 'red',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                    }}
+                                >
+                                    <Typography>{isFetching ? 'Logging out...' : 'Logout'}</Typography>{' '}
+                                    <LogoutIcon fontSize="small" />
+                                </MenuItem>
+                            </Menu>
+                        </>
                     ) : (
                         <Button
                             variant="contained"

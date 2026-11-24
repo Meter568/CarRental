@@ -351,6 +351,8 @@ module.exports = {
         {
             full_name: 'Burzhuy Ananasovich',
             email: 'admin@gmail.com',
+            age: 25,
+            sex: 'helicopter',
             password: bcrypt.hashSync('admin', HASH_SALT),
             image: 'Burzhuy_Ananasovich.png',
             role: 'super_admin',
