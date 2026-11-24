@@ -6,6 +6,7 @@ const engineRouter = require('./engineRouter');
 const countryRouter = require('./countryRouter');
 const brandRouter = require('./brandRouter');
 const carRouter = require('./carRouter');
+const userRouter = require('./userRouter');
 
 const router = new Router();
 
@@ -15,5 +16,6 @@ router.use('/engines', engineRouter);
 router.use('/countries', countryRouter);
 router.use('/brands', brandRouter);
 router.use('/cars', carRouter);
+router.use('/users', userRouter);
 
 module.exports = router;

@@ -1,13 +1,19 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import toast from 'react-hot-toast';
 import { ErrorMessage, Form, Formik } from 'formik';
 import { Box, Button, FormHelperText, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { Link } from 'react-router-dom';
-import { useState } from 'react';
 
 import { initialValues } from '../model/initialValues';
 import { registerSchema } from '../model/validationSchema';
+import { registerUserThunk } from '../../../entities/user';
 
 function RegisterForm() {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
     const [showPassword, setShowPassword] = useState(false);
 
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -20,7 +26,29 @@ function RegisterForm() {
         setShowConfirmPassword((visible) => !visible);
     };
 
-    const renderForm = ({ values, isValid, handleChange, handleBlur, errors, touched }) => {
+    const handleSubmit = async (values, { setSubmitting, resetForm }) => {
+        const credentials = {
+            fullName: values.fullName,
+            email: values.email,
+            password: values.password,
+        };
+
+        try {
+            const { accessToken } = await dispatch(registerUserThunk(credentials)).unwrap();
+
+            localStorage.setItem('accessToken', accessToken);
+
+            toast.success('Registration completed');
+            resetForm();
+            navigate('/');
+        } catch (error) {
+            toast.error(error.message || 'Registration failed');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const renderForm = ({ values, isValid, isSubmitting, handleChange, handleBlur, errors, touched }) => {
         return (
             <Form>
                 <Stack spacing={3}>
@@ -155,9 +183,9 @@ function RegisterForm() {
                         variant="contained"
                         color="secondary"
                         sx={{ py: 1.5, fontWeight: 'bold', fontSize: '18px' }}
-                        disabled={!isValid}
+                        disabled={!isValid || isSubmitting}
                     >
-                        Sign up
+                        {isSubmitting ? 'Signing up...' : 'Sign up'}
                     </Button>
                     <Typography
                         variant="p"
@@ -179,6 +207,7 @@ function RegisterForm() {
         <Formik
             initialValues={initialValues}
             validationSchema={registerSchema}
+            onSubmit={handleSubmit}
             enableReinitialize
         >
             {renderForm}

@@ -1,20 +1,42 @@
 import { ErrorMessage, Form, Formik } from 'formik';
 import { Box, Button, FormHelperText, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 import { initialValues } from '../model/initialValues';
 import { loginSchema } from '../model/validationSchema';
+import { useDispatch } from 'react-redux';
+import { loginUserThunk } from '../../../entities/user/model/userSlice';
+import toast from 'react-hot-toast';
 
 function LoginForm() {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
     const [showPassword, setShowPassword] = useState(false);
 
     const handleClickShowPassword = () => {
         setShowPassword((visible) => !visible);
     };
 
-    const renderForm = ({ values, isValid, handleChange, handleBlur, errors, touched }) => {
+    const handleSubmit = async (values, { setSubmitting, resetForm }) => {
+        try {
+            const { accessToken } = await dispatch(loginUserThunk(values)).unwrap();
+
+            localStorage.setItem('accessToken', accessToken);
+
+            toast.success('Login successful');
+            resetForm();
+            navigate('/');
+        } catch (error) {
+            toast.error(error.message || 'Login failed');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const renderForm = ({ values, isValid, isSubmitting, handleChange, handleBlur, errors, touched }) => {
         return (
             <Form>
                 <Stack spacing={3}>
@@ -92,9 +114,9 @@ function LoginForm() {
                         variant="contained"
                         color="secondary"
                         sx={{ py: 1.5, fontWeight: 'bold', fontSize: '18px' }}
-                        disabled={!isValid}
+                        disabled={!isValid || isSubmitting}
                     >
-                        Sign in
+                        {isSubmitting ? 'Signing in...' : 'Sign in'}
                     </Button>
                     <Typography
                         variant="p"
@@ -117,6 +139,7 @@ function LoginForm() {
         <Formik
             initialValues={initialValues}
             validationSchema={loginSchema}
+            onSubmit={handleSubmit}
             enableReinitialize
         >
             {renderForm}
