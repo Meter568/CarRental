@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) => {
                 onUpdate: 'CASCADE',
                 onDelete: 'CASCADE',
             });
+            User.hasMany(models.Token, { foreignKey: 'userId', onUpdate: 'CASCADE', onDelete: 'CASCADE' });
         }
     }
     User.init(

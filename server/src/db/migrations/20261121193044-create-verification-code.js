@@ -21,9 +21,6 @@ module.exports = {
             expires_at: {
                 type: Sequelize.DATE,
             },
-            is_used: {
-                type: Sequelize.BOOLEAN,
-            },
             created_at: {
                 allowNull: false,
                 type: Sequelize.DATE,

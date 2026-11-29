@@ -169,8 +169,8 @@ module.exports = {
             updated_at: new Date(),
         },
         {
-            title: 'Crossover',
-            image: 'crossover.png',
+            title: 'SUV',
+            image: 'suv.png',
             created_at: new Date(),
             updated_at: new Date(),
         },

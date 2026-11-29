@@ -10,4 +10,5 @@ export const registerSchema = yup.object({
         .string()
         .required('Please confirm your password')
         .oneOf([yup.ref('password')], 'Passwords must match'),
+    code: yup.string().matches(/^\d{6}$/, 'Confirmation code must contain 6 digits').optional(),
 });

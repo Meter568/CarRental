@@ -10,7 +10,6 @@ module.exports = (sequelize, DataTypes) => {
             code: DataTypes.STRING,
             type: DataTypes.ENUM('registration', 'password_reset', 'email_change'),
             expiresAt: DataTypes.DATE,
-            isUsed: DataTypes.BOOLEAN,
         },
         {
             sequelize,

@@ -22,6 +22,7 @@ import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { initialValues } from '../model/initialValues';
 import { registerSchema } from '../model/validationSchema';
 import { registerUserThunk } from '../../../entities/user';
+import { sendRegistrationCode } from '../../../shared/api';
 
 function RegisterForm() {
     const dispatch = useDispatch();
@@ -30,6 +31,8 @@ function RegisterForm() {
     const [showPassword, setShowPassword] = useState(false);
 
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [codeSent, setCodeSent] = useState(false);
+    const [sendingCode, setSendingCode] = useState(false);
 
     const handleClickShowPassword = () => {
         setShowPassword((visible) => !visible);
@@ -40,6 +43,12 @@ function RegisterForm() {
     };
 
     const handleSubmit = async (values, { setSubmitting, resetForm }) => {
+        if (!/^\d{6}$/.test(values.code)) {
+            toast.error('Enter the 6-digit confirmation code');
+            setSubmitting(false);
+            return;
+        }
+
         try {
             const { accessToken } = await dispatch(registerUserThunk(values)).unwrap();
 
@@ -52,6 +61,19 @@ function RegisterForm() {
             toast.error(error.message || 'Registration failed');
         } finally {
             setSubmitting(false);
+        }
+    };
+
+    const handleSendCode = async (email) => {
+        try {
+            setSendingCode(true);
+            await sendRegistrationCode(email);
+            setCodeSent(true);
+            toast.success(`Confirmation code sent to ${email}`);
+        } catch (error) {
+            toast.error(error.response?.data?.[0]?.message || error.response?.data?.message || 'Failed to send code');
+        } finally {
+            setSendingCode(false);
         }
     };
 
@@ -236,12 +258,50 @@ function RegisterForm() {
                             )}
                         />
                     </Box>
+                    {codeSent && (
+                        <Box>
+                            <TextField
+                                fullWidth
+                                label="Confirmation code"
+                                variant="outlined"
+                                name="code"
+                                inputProps={{ inputMode: 'numeric', maxLength: 6 }}
+                                value={values.code}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                error={Boolean(touched.code && errors.code)}
+                            />
+                            <ErrorMessage
+                                name="code"
+                                render={(message) => (
+                                    <FormHelperText
+                                        error
+                                        sx={{ mt: 0.75, mx: 1, fontSize: '0.8rem', fontWeight: 500 }}
+                                    >
+                                        {message}
+                                    </FormHelperText>
+                                )}
+                            />
+                        </Box>
+                    )}
+                    {values.email !== '' && (
+                        <Button
+                            type="button"
+                            variant="contained"
+                            color="secondary"
+                            sx={{ py: 1.5, fontWeight: 'bold', fontSize: '18px' }}
+                            onClick={() => handleSendCode(values.email)}
+                            disabled={sendingCode || !isValid}
+                        >
+                            {sendingCode ? 'Sending code...' : codeSent ? 'Send code again' : 'Send code'}
+                        </Button>
+                    )}
                     <Button
                         type="submit"
                         variant="contained"
                         color="secondary"
                         sx={{ py: 1.5, fontWeight: 'bold', fontSize: '18px' }}
-                        disabled={!isValid || isSubmitting}
+                        disabled={!isValid || isSubmitting || !codeSent || !/^\d{6}$/.test(values.code)}
                     >
                         {isSubmitting ? 'Signing up...' : 'Sign up'}
                     </Button>

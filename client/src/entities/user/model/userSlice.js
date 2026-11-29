@@ -14,9 +14,12 @@ const initialState = {
 export const loginUserThunk = createAsyncThunk(`${USER_SLICE_NAME}/login`, async (payload, { rejectWithValue }) => {
     try {
         const { data } = await API.loginUser(payload);
-        return data;
+        localStorage.setItem('accessToken', data.accessToken);
+
+        const { data: user } = await API.getAuthorizedUser(data.accessToken);
+        return user;
     } catch (error) {
-        return rejectWithValue(error.response?.data?.[0]?.message || 'Registration failed');
+        return rejectWithValue(error.response?.data?.[0]?.message || 'Login failed');
     }
 });
 
@@ -25,7 +28,10 @@ export const registerUserThunk = createAsyncThunk(
     async (payload, { rejectWithValue }) => {
         try {
             const { data } = await API.registerUser(payload);
-            return data;
+            localStorage.setItem('accessToken', data.accessToken);
+
+            const { data: user } = await API.getAuthorizedUser(data.accessToken);
+            return user;
         } catch (error) {
             return rejectWithValue(error.response?.data?.[0]?.message || 'Registration failed');
         }
@@ -35,8 +41,12 @@ export const registerUserThunk = createAsyncThunk(
 export const refreshUserThunk = createAsyncThunk(`${USER_SLICE_NAME}/refresh`, async (_, { rejectWithValue }) => {
     try {
         const { data } = await API.refreshUser();
-        return data;
+        localStorage.setItem('accessToken', data.accessToken);
+
+        const { data: user } = await API.getAuthorizedUser(data.accessToken);
+        return user;
     } catch (error) {
+        localStorage.removeItem('accessToken');
         return rejectWithValue(error.response?.data?.[0]?.message || 'Session expired');
     }
 });
@@ -61,7 +71,6 @@ const userSlice = createSlice({
     name: USER_SLICE_NAME,
     initialState,
     extraReducers: (builder) => {
-        //login
         builder.addCase(loginUserThunk.pending, (state) => {
             state.isFetching = true;
             state.error = null;
@@ -69,13 +78,14 @@ const userSlice = createSlice({
         builder.addCase(loginUserThunk.fulfilled, (state, { payload }) => {
             state.isFetching = false;
             state.isAuthenticated = true;
-            state.data = payload.user;
+            state.data = payload;
         });
         builder.addCase(loginUserThunk.rejected, (state, { payload }) => {
             state.isFetching = false;
+            state.isAuthenticated = false;
             state.error = payload;
         });
-        //register
+
         builder.addCase(registerUserThunk.pending, (state) => {
             state.isFetching = true;
             state.error = null;
@@ -83,22 +93,21 @@ const userSlice = createSlice({
         builder.addCase(registerUserThunk.fulfilled, (state, { payload }) => {
             state.isFetching = false;
             state.isAuthenticated = true;
-            state.data = payload.user;
+            state.data = payload;
         });
         builder.addCase(registerUserThunk.rejected, (state, { payload }) => {
             state.isFetching = false;
             state.error = payload;
         });
-        //refresh token
+
         builder.addCase(refreshUserThunk.pending, (state) => {
             state.isInitializing = true;
         });
         builder.addCase(refreshUserThunk.fulfilled, (state, { payload }) => {
             state.isInitializing = false;
             state.isAuthenticated = true;
-            state.data = payload.user;
+            state.data = payload;
             state.error = null;
-            localStorage.setItem('accessToken', payload.accessToken);
         });
         builder.addCase(refreshUserThunk.rejected, (state) => {
             state.isInitializing = false;
@@ -106,7 +115,7 @@ const userSlice = createSlice({
             state.data = {};
             localStorage.removeItem('accessToken');
         });
-        // logout
+
         builder.addCase(logoutUserThunk.pending, (state) => {
             state.isFetching = true;
         });
@@ -123,6 +132,7 @@ const userSlice = createSlice({
             state.data = {};
             localStorage.removeItem('accessToken');
         });
+
         builder.addCase(updateUserThunk.pending, (state) => {
             state.isFetching = true;
             state.error = null;
