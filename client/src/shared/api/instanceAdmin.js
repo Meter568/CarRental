@@ -41,3 +41,5 @@ export const deleteUser = (id) => httpClientAdmin.delete(`/users/${id}`);
 export const makeUserAdmin = (id) => httpClientAdmin.patch(`/users/${id}/make-admin`);
 
 export const createUser = (userData) => httpClientAdmin.post('/users', userData);
+
+export const updateUserByAdmin = (id, userData) => httpClientAdmin.put(`/users/${id}`, userData);

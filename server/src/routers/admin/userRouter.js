@@ -14,7 +14,7 @@ router
     .get(userController.getUsers)
     .post(uploadUserImages.single('image'), resolveUserImage, userController.createUser);
 router.patch('/:id/block', userController.updateUserBlock);
-router.delete('/:id', userController.deleteUser);
+router.route('/:id').put(uploadUserImages.single('image'), userController.updateUser).delete(userController.deleteUser);
 router.patch('/:id/make-admin', authSuperAdmin, userController.makeAdmin);
 
 module.exports = router;

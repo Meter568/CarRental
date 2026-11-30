@@ -26,6 +26,7 @@ import { blockUserThunk, getUsersThunk, makeAdminThunk } from '../../../entities
 import * as API from '../../../shared/api';
 import { baseUrlStatic } from '../../../shared/config';
 import { CreateUserForm } from '../../../features/create-user';
+import { EditUserForm } from '../../../features/edit-user';
 
 function AdminUsers() {
     const dispatch = useDispatch();
@@ -35,6 +36,9 @@ function AdminUsers() {
     const [actionError, setActionError] = useState('');
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
+
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     useEffect(() => {
         dispatch(getUsersThunk());
@@ -99,14 +103,6 @@ function AdminUsers() {
                     Create user
                 </Button>
             </Box>
-            {(actionError || error) && (
-                <Alert
-                    severity="error"
-                    sx={{ mb: 2 }}
-                >
-                    {actionError || error}
-                </Alert>
-            )}
             {isFetching ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
                     <CircularProgress size={28} />
@@ -151,8 +147,12 @@ function AdminUsers() {
                                 <TableRow
                                     key={user.id}
                                     hover
+                                    onClick={() => {
+                                        setSelectedUser(user);
+                                        setIsOpenEditForm(true);
+                                    }}
                                 >
-                                    <TableCell>
+                                    <TableCell onClick={(event) => event.stopPropagation()}>
                                         <Checkbox
                                             checked={Boolean(user.isBlocked)}
                                             disabled={pendingUserId === user.id}
@@ -183,7 +183,10 @@ function AdminUsers() {
                                                 size="small"
                                                 startIcon={<AdminPanelSettingsOutlinedIcon />}
                                                 disabled={pendingUserId === user.id}
-                                                onClick={() => makeUserAdmin(user.id)}
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    makeUserAdmin(user.id);
+                                                }}
                                                 sx={{ mr: 1 }}
                                             >
                                                 Make admin
@@ -195,7 +198,10 @@ function AdminUsers() {
                                                     color="error"
                                                     aria-label={`Delete ${user.fullName}`}
                                                     disabled={pendingUserId === user.id}
-                                                    onClick={() => handleDelete(user)}
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        handleDelete(user);
+                                                    }}
                                                 >
                                                     <DeleteOutlinedIcon />
                                                 </IconButton>
@@ -209,6 +215,15 @@ function AdminUsers() {
                 </TableContainer>
             )}
             {isOpenCreateForm && <CreateUserForm onClose={() => setIsOpenCreateForm(false)} />}
+            {isOpenEditForm && (
+                <EditUserForm
+                    values={selectedUser}
+                    onClose={() => {
+                        setIsOpenEditForm(false);
+                        setSelectedUser(null);
+                    }}
+                />
+            )}
         </Box>
     );
 }

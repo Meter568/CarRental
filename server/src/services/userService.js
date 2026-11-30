@@ -10,10 +10,6 @@ const { staticPath } = require('../config/staticConfig');
 const deleteFile = require('../utils/deleteFile');
 
 class UserService {
-    constructor() {
-        this.registrationCodes = new Map();
-    }
-
     async sendRegistrationCode(email) {
         const candidate = await User.findOne({ where: { email } });
 

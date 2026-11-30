@@ -57,6 +57,18 @@ export const createUserThunk = createAsyncThunk(
     },
 );
 
+export const updateUserThunk = createAsyncThunk(
+    `${USERS_SLICE_NAME}/updateUser`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.updateUserByAdmin(payload.id, payload.userData);
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not update user');
+        }
+    },
+);
+
 const usersSlice = createSlice({
     name: USERS_SLICE_NAME,
     initialState,
@@ -109,6 +121,19 @@ const usersSlice = createSlice({
             state.isFetching = false;
         });
         builder.addCase(createUserThunk.rejected, (state, { payload }) => {
+            state.isFetching = false;
+            state.error = payload;
+        });
+
+        builder.addCase(updateUserThunk.pending, (state) => {
+            state.isFetching = false;
+            state.error = null;
+        });
+        builder.addCase(updateUserThunk.fulfilled, (state, { payload }) => {
+            state.users = state.users.map((u) => (u.id === payload.id ? payload : u));
+            state.isFetching = false;
+        });
+        builder.addCase(updateUserThunk.rejected, (state, { payload }) => {
             state.isFetching = false;
             state.error = payload;
         });

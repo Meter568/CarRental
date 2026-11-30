@@ -1,7 +1,10 @@
 const createHttpError = require('http-errors');
 const bcrypt = require('bcrypt');
+const path = require('path');
 
 const { User, sequelize } = require('../../db/models');
+const { staticPath } = require('../../config/staticConfig');
+const deleteFile = require('../../utils/deleteFile');
 
 class UserController {
     async getUsers(req, res, next) {
@@ -108,6 +111,67 @@ class UserController {
             if (transaction && !transaction.finished) {
                 await transaction.rollback();
             }
+            next(error);
+        }
+    }
+
+    async updateUser(req, res, next) {
+        const transaction = await sequelize.transaction();
+        try {
+            const filename = req.file?.filename;
+            const { id } = req.params;
+            const { fullName, email, age, sex, password } = req.body;
+
+            const uploadedFilePath = filename ? path.resolve(staticPath, 'images', 'users', filename) : null;
+
+            const candidate = await User.findByPk(id, {
+                where: { role: 'user' },
+            });
+
+            if (!candidate) {
+                await transaction.rollback();
+                if (uploadedFilePath) await deleteFile(uploadedFilePath);
+                return next(createHttpError(404, 'User not found ):'));
+            }
+
+            const oldImage = candidate.image;
+
+            const [count, [updatedUser]] = await User.update(
+                {
+                    fullName,
+                    email,
+                    age,
+                    sex,
+                    password: password ? bcrypt.hash(password, 10) : candidate.password,
+                    image: filename ? filename : oldImage,
+                },
+                {
+                    where: {
+                        id,
+                    },
+                    transaction,
+                    raw: true,
+                    returning: true,
+                },
+            );
+
+            if (count === 0) {
+                await t.rollback();
+                if (uploadedFilePath) await deleteFile(uploadedFilePath);
+                return next(createHttpError(404, 'User not found ):'));
+            }
+
+            if (filename && oldImage && oldImage !== filename) {
+                const oldImagePath = path.resolve(staticPath, 'images', 'users', oldImage);
+                await deleteFile(oldImagePath);
+            }
+
+            delete updatedUser.password;
+
+            await transaction.commit();
+            res.status(200).send(updatedUser);
+        } catch (error) {
+            await transaction.rollback();
             next(error);
         }
     }
