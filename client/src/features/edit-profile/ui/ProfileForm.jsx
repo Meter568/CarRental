@@ -20,6 +20,7 @@ import { toast } from 'react-hot-toast';
 import { updateUserThunk } from '../../../entities/user';
 import { baseUrlStatic } from '../../../shared/config';
 import { initialValues } from '../model/initialValues';
+import { profileSchema } from '../model/validationSchema';
 
 function ProfileForm() {
     const fileInputRef = useRef(null);
@@ -74,7 +75,7 @@ function ProfileForm() {
         }
     };
 
-    const renderForm = ({ values, handleChange, handleBlur, dirty, setFieldValue, isSubmitting }) => {
+    const renderForm = ({ values, errors, touched, handleChange, handleBlur, dirty, setFieldValue, isSubmitting }) => {
         const imageSource = values.photo || (values.image ? `${baseUrlStatic}/users/${values.image}` : '');
 
         return (
@@ -181,48 +182,62 @@ function ProfileForm() {
                                 gap: 2,
                             }}
                         >
-                            <TextField
-                                fullWidth
-                                label="Full name"
-                                name="fullName"
-                                value={values.fullName}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                            />
-                            <TextField
-                                fullWidth
-                                label="Email address"
-                                type="email"
-                                name="email"
-                                value={values.email}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                            />
-                            <TextField
-                                fullWidth
-                                label="Age"
-                                type="number"
-                                name="age"
-                                value={values.age}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                slotProps={{ htmlInput: { min: 0 } }}
-                            />
-                            <FormControl fullWidth>
-                                <InputLabel id="profile-sex-label">Sex</InputLabel>
-                                <Select
-                                    labelId="profile-sex-label"
-                                    value={values.sex}
-                                    label="Sex"
-                                    name="sex"
+                            <Box>
+                                <TextField
+                                    fullWidth
+                                    label="Full name"
+                                    name="fullName"
+                                    value={values.fullName}
                                     onChange={handleChange}
                                     onBlur={handleBlur}
-                                >
-                                    <MenuItem value="male">Male</MenuItem>
-                                    <MenuItem value="female">Female</MenuItem>
-                                    <MenuItem value="helicopter">Helicopter</MenuItem>
-                                </Select>
-                            </FormControl>
+                                    error={Boolean(touched.fullName && errors.fullName)}
+                                    helperText={touched.fullName && errors.fullName ? errors.fullName : ' '}
+                                />
+                            </Box>
+                            <Box>
+                                <TextField
+                                    fullWidth
+                                    label="Email address"
+                                    type="email"
+                                    name="email"
+                                    value={values.email}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    error={Boolean(touched.email && errors.email)}
+                                    helperText={touched.email && errors.email ? errors.email : ' '}
+                                />
+                            </Box>
+                            <Box>
+                                <TextField
+                                    fullWidth
+                                    label="Age"
+                                    type="number"
+                                    name="age"
+                                    value={values.age}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    error={Boolean(touched.age && errors.age)}
+                                    helperText={touched.age && errors.age ? errors.age : ' '}
+                                    slotProps={{ htmlInput: { min: 0 } }}
+                                />
+                            </Box>
+                            <Box>
+                                <FormControl fullWidth>
+                                    <InputLabel id="profile-sex-label">Sex</InputLabel>
+                                    <Select
+                                        labelId="profile-sex-label"
+                                        value={values.sex}
+                                        label="Sex"
+                                        name="sex"
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                    >
+                                        <MenuItem value="male">Male</MenuItem>
+                                        <MenuItem value="female">Female</MenuItem>
+                                        <MenuItem value="helicopter">Helicopter</MenuItem>
+                                    </Select>
+                                </FormControl>
+                            </Box>
                         </Box>
                     </Stack>
                 </Box>
@@ -259,6 +274,7 @@ function ProfileForm() {
     return (
         <Formik
             initialValues={userValues}
+            validationSchema={profileSchema}
             enableReinitialize
             onSubmit={handleSubmit}
         >

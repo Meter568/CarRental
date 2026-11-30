@@ -190,6 +190,15 @@ function Header() {
                                 >
                                     My Bookings
                                 </MenuItem>
+                                {(data.role === 'admin' || data.role === 'super_admin') && (
+                                    <MenuItem
+                                        component={RouterLink}
+                                        to="/admin-panel"
+                                        onClick={handleUserMenuClose}
+                                    >
+                                        Admin Panel
+                                    </MenuItem>
+                                )}
                                 <MenuItem
                                     onClick={handleLogout}
                                     disabled={isFetching}

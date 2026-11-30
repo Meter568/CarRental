@@ -10,3 +10,5 @@ export {
     logoutUser,
     updateUser,
 } from './instanceApi';
+
+export { getUsers, createUser, setUserBlocked, deleteUser, makeUserAdmin } from './instanceAdmin';

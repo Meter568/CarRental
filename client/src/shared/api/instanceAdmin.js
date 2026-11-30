@@ -1,4 +1,43 @@
 import axios from 'axios';
-import { baseUrlAdmin } from '../config';
+import { baseUrl, baseUrlAdmin } from '../config';
 
-const httpClient = axios.create({ baseURL: baseUrlAdmin });
+const httpClientAdmin = axios.create({ baseURL: baseUrlAdmin, withCredentials: true });
+
+httpClientAdmin.interceptors.request.use((config) => {
+    const accessToken = localStorage.getItem('accessToken');
+    if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+    return config;
+});
+
+httpClientAdmin.interceptors.response.use(
+    (config) => config,
+    async (error) => {
+        const originalRequest = error.config;
+
+        if (error.response?.status === 401 && originalRequest && !originalRequest._isRetry) {
+            originalRequest._isRetry = true;
+            try {
+                const response = await axios.get(`${baseUrl}/users/refresh`, { withCredentials: true });
+                localStorage.setItem('accessToken', response.data.accessToken);
+                return httpClientAdmin.request(originalRequest);
+            } catch {
+                localStorage.removeItem('accessToken');
+                console.log('NOT AUTHORIZED');
+            }
+        }
+
+        throw error;
+    },
+);
+
+export const getUsers = () => httpClientAdmin.get('/users');
+
+export const setUserBlocked = (id, isBlocked) => httpClientAdmin.patch(`/users/${id}/block`, { isBlocked });
+
+export const deleteUser = (id) => httpClientAdmin.delete(`/users/${id}`);
+
+export const makeUserAdmin = (id) => httpClientAdmin.patch(`/users/${id}/make-admin`);
+
+export const createUser = (userData) => httpClientAdmin.post('/users', userData);

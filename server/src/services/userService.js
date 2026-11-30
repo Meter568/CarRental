@@ -76,6 +76,10 @@ class UserService {
             throw createHttpError(401, 'No user with this email was found!');
         }
 
+        if (user.isBlocked) {
+            throw createHttpError(403, 'This account has been blocked. Contact support for help restoring access.');
+        }
+
         const isPassEquals = await bcrypt.compare(password, user.password);
 
         if (!isPassEquals) {

@@ -4,3 +4,6 @@ important.txt
 .*
 !.gitignore
 !.sequelizerc
+
+server/public/images/users/*
+!server/public/images/users/Burzhuy_Ananasovich.png

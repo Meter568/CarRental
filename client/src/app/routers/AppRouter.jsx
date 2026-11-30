@@ -5,6 +5,8 @@ import AuthLayout from '../layouts/AuthLayout';
 import { RegisterPage } from '../../pages/Register';
 import { LoginPage } from '../../pages/Login';
 import { ProfilePage } from '../../pages/Profile';
+import AdminLayout from '../layouts/AdminLayout';
+import { AdminUsers } from '../../pages/AdminUsers';
 
 const router = createBrowserRouter([
     {
@@ -30,6 +32,16 @@ const router = createBrowserRouter([
             {
                 path: '/signup',
                 element: <RegisterPage />,
+            },
+        ],
+    },
+    {
+        path: '/admin-panel',
+        element: <AdminLayout />,
+        children: [
+            {
+                path: 'users',
+                element: <AdminUsers />,
             },
         ],
     },

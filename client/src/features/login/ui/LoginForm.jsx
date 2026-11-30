@@ -22,9 +22,7 @@ function LoginForm() {
 
     const handleSubmit = async (values, { setSubmitting, resetForm }) => {
         try {
-            const { accessToken } = await dispatch(loginUserThunk(values)).unwrap();
-
-            localStorage.setItem('accessToken', accessToken);
+            await dispatch(loginUserThunk(values)).unwrap();
 
             toast.success('Login successful');
             resetForm();

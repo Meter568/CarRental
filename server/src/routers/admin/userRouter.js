@@ -1,0 +1,20 @@
+const { Router } = require('express');
+
+const userController = require('../../controllers/admin/userController');
+const {
+    authSuperAdmin,
+    upload: { uploadUserImages },
+    resolveImages: { resolveUserImage },
+} = require('../../middlewares');
+
+const router = new Router();
+
+router
+    .route('/')
+    .get(userController.getUsers)
+    .post(uploadUserImages.single('image'), resolveUserImage, userController.createUser);
+router.patch('/:id/block', userController.updateUserBlock);
+router.delete('/:id', userController.deleteUser);
+router.patch('/:id/make-admin', authSuperAdmin, userController.makeAdmin);
+
+module.exports = router;

@@ -50,9 +50,7 @@ function RegisterForm() {
         }
 
         try {
-            const { accessToken } = await dispatch(registerUserThunk(values)).unwrap();
-
-            localStorage.setItem('accessToken', accessToken);
+            await dispatch(registerUserThunk(values)).unwrap();
 
             toast.success('Registration completed');
             resetForm();
