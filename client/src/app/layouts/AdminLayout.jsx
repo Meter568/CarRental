@@ -3,17 +3,19 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
 import BallotOutlinedIcon from '@mui/icons-material/BallotOutlined';
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
-import SettingsInputComponentOutlinedIcon from '@mui/icons-material/SettingsInputComponentOutlined';
-import ElectricBoltOutlinedIcon from '@mui/icons-material/ElectricBoltOutlined';
-import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import { useSelector } from 'react-redux';
 import { NavLink, Outlet } from 'react-router-dom';
 
 import { baseUrlStatic } from '../../shared/config';
+import {
+    CustomBrandIcon,
+    CustomEngineIcon,
+    CustomTransmissionIcon,
+    CustomCarIcon,
+    CustomTypeIcon,
+} from '../../shared/ui/icons';
 
 function AdminLayout() {
     const { data } = useSelector((state) => state.userData);
@@ -31,31 +33,31 @@ function AdminLayout() {
                   },
               ]
             : []),
-        { id: 4, name: 'Manage Cars', to: '/admin-panel/cars', icon: <DirectionsCarOutlinedIcon fontSize="small" /> },
+        { id: 4, name: 'Manage Cars', to: '/admin-panel/cars', icon: <CustomCarIcon fontSize="small" /> },
         {
             id: 5,
             name: 'Manage Bookings',
             to: '/admin-panel/bookings',
             icon: <BallotOutlinedIcon fontSize="small" />,
         },
-        { id: 6, name: 'Manage Types', to: '/admin-panel/types', icon: <CategoryOutlinedIcon fontSize="small" /> },
+        { id: 6, name: 'Manage Types', to: '/admin-panel/types', icon: <CustomTypeIcon fontSize="small" /> },
         {
             id: 7,
             name: 'Manage Transmissions',
             to: '/admin-panel/transmissions',
-            icon: <SettingsInputComponentOutlinedIcon fontSize="small" />,
+            icon: <CustomTransmissionIcon fontSize="small" />,
         },
         {
             id: 8,
             name: 'Manage Engines',
             to: '/admin-panel/engines',
-            icon: <ElectricBoltOutlinedIcon fontSize="small" />,
+            icon: <CustomEngineIcon fontSize="small" />,
         },
         {
             id: 9,
             name: 'Manage Brands',
             to: '/admin-panel/brands',
-            icon: <SellOutlinedIcon fontSize="small" />,
+            icon: <CustomBrandIcon fontSize="small" />,
         },
         {
             id: 10,
@@ -82,17 +84,6 @@ function AdminLayout() {
                     borderBottom: '1px solid #e2e7eb',
                 }}
             >
-                <Box
-                    component="img"
-                    src="/images/logo.png"
-                    alt="Logo"
-                    sx={{
-                        width: { xs: 54, sm: 66 },
-                        height: { xs: 54, sm: 66 },
-                        objectFit: 'contain',
-                        flexShrink: 0,
-                    }}
-                />
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
                     <Button
                         component={NavLink}
@@ -130,6 +121,17 @@ function AdminLayout() {
                         </Typography>
                     </Box>
                 </Box>
+                <Box
+                    component="img"
+                    src="/images/logo.png"
+                    alt="Logo"
+                    sx={{
+                        width: { xs: 54, sm: 66 },
+                        height: { xs: 54, sm: 66 },
+                        objectFit: 'contain',
+                        flexShrink: 0,
+                    }}
+                />
             </Box>
             <Box
                 sx={{
