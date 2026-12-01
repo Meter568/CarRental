@@ -190,7 +190,7 @@ function Header() {
                                 >
                                     My Bookings
                                 </MenuItem>
-                                {(data.role === 'admin' || data.role === 'super_admin') && (
+                                {(data.role === 'admin' || data.role === 'owner') && (
                                     <MenuItem
                                         component={RouterLink}
                                         to="/admin-panel"

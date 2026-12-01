@@ -8,9 +8,7 @@ import {
     Button,
     Checkbox,
     IconButton,
-    Pagination,
     Paper,
-    Skeleton,
     Table,
     TableBody,
     TableCell,
@@ -29,6 +27,9 @@ import * as API from '../../../shared/api';
 import { baseUrlStatic } from '../../../shared/config';
 import { CreateUserForm } from '../../../features/create-user';
 import { EditUserForm } from '../../../features/edit-user';
+import { NotFound } from '../../../shared/ui/NotFound';
+import { TableUserSkeleton } from '../../../entities/users';
+import { CustomPagination } from '../../../shared/ui/CustomPagination';
 
 const USERS_PER_PAGE = 5;
 
@@ -103,7 +104,7 @@ function AdminUsers() {
     };
 
     return (
-        <Box>
+        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5">Users</Typography>
                 <TextField
@@ -157,6 +158,7 @@ function AdminUsers() {
                                     'Name',
                                     'Image',
                                     'Email',
+                                    'Phone',
                                     'Age',
                                     'Sex',
                                     'Created At',
@@ -172,44 +174,14 @@ function AdminUsers() {
                                 ))}
                             </TableRow>
                         </TableHead>
-                        <TableBody>
-                            {[...Array(USERS_PER_PAGE).keys()].map((rowIndex) => (
-                                <TableRow key={`skeleton-row-${rowIndex}`}>
-                                    {[...Array(9).keys()].map((cellIndex) => (
-                                        <TableCell key={`skeleton-cell-${cellIndex}`}>
-                                            <Skeleton
-                                                variant={
-                                                    cellIndex === 0 || cellIndex === 2
-                                                        ? 'circular'
-                                                        : cellIndex === 8
-                                                          ? 'rounded'
-                                                          : 'text'
-                                                }
-                                                width={
-                                                    cellIndex === 0
-                                                        ? 24
-                                                        : cellIndex === 2
-                                                          ? 64
-                                                          : cellIndex === 8
-                                                            ? 88
-                                                            : '80%'
-                                                }
-                                                height={cellIndex === 2 ? 64 : cellIndex === 8 ? 32 : 24}
-                                            />
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))}
-                        </TableBody>
+                        <TableUserSkeleton count={USERS_PER_PAGE} />
                     </Table>
                 </TableContainer>
             ) : users.length === 0 && !error ? (
-                <Typography
-                    color="text.secondary"
-                    sx={{ py: 3 }}
-                >
-                    No users found.
-                </Typography>
+                <NotFound
+                    heading={'No users found'}
+                    text={'Try changing the search query or create a new user.'}
+                />
             ) : users.length === 0 ? null : (
                 <TableContainer
                     component={Paper}
@@ -226,6 +198,7 @@ function AdminUsers() {
                                 <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Image</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
+                                <TableCell sx={{ fontWeight: 700 }}>Phone</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Age</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Sex</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Created At</TableCell>
@@ -266,6 +239,7 @@ function AdminUsers() {
                                         />
                                     </TableCell>
                                     <TableCell>{user.email}</TableCell>
+                                    <TableCell>{user.phone}</TableCell>
                                     <TableCell>{user.age}</TableCell>
                                     <TableCell sx={{ textTransform: 'capitalize' }}>{user.sex}</TableCell>
                                     <TableCell>{user.createdAt}</TableCell>
@@ -274,7 +248,7 @@ function AdminUsers() {
                                         align="right"
                                         sx={{ whiteSpace: 'nowrap' }}
                                     >
-                                        {role === 'super_admin' && (
+                                        {role === 'owner' && (
                                             <Button
                                                 size="small"
                                                 startIcon={<AdminPanelSettingsOutlinedIcon />}
@@ -311,15 +285,13 @@ function AdminUsers() {
                 </TableContainer>
             )}
             {total > USERS_PER_PAGE && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-                    <Pagination
-                        count={pageCount}
-                        page={page}
-                        onChange={(_, value) => setPage(value)}
-                        disabled={isFetching}
-                        aria-label="Users pagination"
-                    />
-                </Box>
+                <CustomPagination
+                    pageCount={pageCount}
+                    page={page}
+                    setPage={setPage}
+                    isFetching={isFetching}
+                    aria_label={'Users pagination'}
+                />
             )}
             {isOpenCreateForm && (
                 <CreateUserForm

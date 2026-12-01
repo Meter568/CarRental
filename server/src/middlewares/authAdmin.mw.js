@@ -25,7 +25,7 @@ module.exports = async (req, res, next) => {
             return next(createHttpError(401, 'User not found'));
         }
 
-        if (candidate.role !== 'admin' && candidate.role !== 'super_admin') {
+        if (candidate.role !== 'admin' && candidate.role !== 'owner') {
             return next(createHttpError(403, 'Access only admins'));
         }
 

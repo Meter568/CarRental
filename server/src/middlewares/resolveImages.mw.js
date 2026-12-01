@@ -11,7 +11,7 @@ module.exports.resolveUserImage = async (req, res, next) => {
             let sourceFilename = {
                 male: 'unknown_male_user.png',
                 female: 'unknown_female_user.png',
-                helicopter: 'unknown_helicopter_user.png',
+                other: 'unknown_helicopter_user.png',
             }[sex];
             const sourcePath = path.resolve(staticPath, 'images', 'examples', sourceFilename);
 

@@ -149,6 +149,29 @@ function RegisterForm() {
                         />
                     </Box>
                     <Box>
+                        <TextField
+                            fullWidth
+                            label="Phone"
+                            variant="outlined"
+                            name="phone"
+                            value={values.phone}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            error={Boolean(touched.phone && errors.phone)}
+                        />
+                        <ErrorMessage
+                            name="phone"
+                            render={(message) => (
+                                <FormHelperText
+                                    error
+                                    sx={{ mt: 0.75, mx: 1, fontSize: '0.8rem', fontWeight: 500 }}
+                                >
+                                    {message}
+                                </FormHelperText>
+                            )}
+                        />
+                    </Box>
+                    <Box>
                         <FormControl fullWidth>
                             <InputLabel id="profile-sex-label">Sex</InputLabel>
                             <Select

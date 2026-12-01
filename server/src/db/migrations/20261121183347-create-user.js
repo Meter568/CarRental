@@ -18,12 +18,17 @@ module.exports = {
                 unique: true,
                 allowNull: false,
             },
+            phone: {
+                type: Sequelize.STRING,
+                unique: true,
+                allowNull: false,
+            },
             age: {
                 type: Sequelize.INTEGER,
                 allowNull: false,
             },
             sex: {
-                type: Sequelize.ENUM('male', 'female', 'helicopter'),
+                type: Sequelize.ENUM('male', 'female', 'other'),
                 allowNull: false,
             },
             password: {
@@ -34,7 +39,7 @@ module.exports = {
                 type: Sequelize.STRING,
             },
             role: {
-                type: Sequelize.ENUM('super_admin', 'admin', 'user'),
+                type: Sequelize.ENUM('owner', 'admin', 'user'),
                 allowNull: false,
             },
             is_blocked: {

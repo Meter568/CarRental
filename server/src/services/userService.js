@@ -27,7 +27,7 @@ class UserService {
         return { sent: true };
     }
 
-    async registration(fullName, age, email, sex, password, image, code) {
+    async registration(fullName, age, email, phone, sex, password, image, code) {
         const candidate = await User.findOne({ where: { email } });
 
         if (candidate) {
@@ -49,6 +49,7 @@ class UserService {
         const user = await User.create({
             fullName,
             email,
+            phone,
             age,
             sex,
             password: hashPassword,

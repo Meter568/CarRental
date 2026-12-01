@@ -11,7 +11,7 @@ class UserController {
         const transaction = await sequelize.transaction();
         try {
             const { filename } = req.file;
-            const { fullName, email, age, sex, password } = req.body;
+            const { fullName, email, phone, age, sex, password } = req.body;
             const numericAge = Number(age);
 
             const candidate = await User.findOne({ where: { email }, transaction });
@@ -27,6 +27,7 @@ class UserController {
                 {
                     fullName,
                     email,
+                    phone,
                     age: numericAge,
                     sex,
                     password: hashPassowrd,
@@ -96,7 +97,7 @@ class UserController {
         try {
             const filename = req.file?.filename;
             const { id } = req.params;
-            const { fullName, email, age, sex, password } = req.body;
+            const { fullName, email, phone, age, sex, password } = req.body;
 
             const uploadedFilePath = filename ? path.resolve(staticPath, 'images', 'users', filename) : null;
 
@@ -116,6 +117,7 @@ class UserController {
                 {
                     fullName,
                     email,
+                    phone,
                     age,
                     sex,
                     password: password ? bcrypt.hash(password, 10) : candidate.password,

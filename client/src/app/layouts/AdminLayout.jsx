@@ -23,7 +23,7 @@ function AdminLayout() {
     const links = [
         { id: 1, name: 'Dashboard', to: '/admin-panel', icon: <DashboardOutlinedIcon fontSize="small" /> },
         { id: 2, name: 'Manage Users', to: '/admin-panel/users', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
-        ...(data?.role === 'super_admin'
+        ...(data?.role === 'owner'
             ? [
                   {
                       id: 3,

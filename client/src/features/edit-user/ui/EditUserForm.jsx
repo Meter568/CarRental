@@ -224,6 +224,16 @@ function EditUserForm({ values, onUpdated, onClose }) {
                             error={Boolean(touched.email && errors.email)}
                             helperText={touched.email && errors.email ? errors.email : ' '}
                         />
+                        <TextField
+                            fullWidth
+                            label="Phone"
+                            name="phone"
+                            value={values.phone}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            error={Boolean(touched.phone && errors.phone)}
+                            helperText={touched.phone && errors.phone ? errors.phone : ' '}
+                        />
                         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
                             <TextField
                                 fullWidth
@@ -252,7 +262,7 @@ function EditUserForm({ values, onUpdated, onClose }) {
                                 >
                                     <MenuItem value="male">Male</MenuItem>
                                     <MenuItem value="female">Female</MenuItem>
-                                    <MenuItem value="helicopter">Helicopter</MenuItem>
+                                    <MenuItem value="other">Other</MenuItem>
                                 </Select>
                                 <FormHelperText>{touched.sex && errors.sex ? errors.sex : ' '}</FormHelperText>
                             </FormControl>

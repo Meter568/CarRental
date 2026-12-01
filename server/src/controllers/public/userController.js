@@ -16,9 +16,9 @@ class UserController {
 
     async registration(req, res, next) {
         try {
-            const { fullName, age, email, sex, password, code } = req.body;
+            const { fullName, age, email, phone, sex, password, code } = req.body;
             const image = req.file?.filename;
-            const userData = await userService.registration(fullName, age, email, sex, password, image, code);
+            const userData = await userService.registration(fullName, age, email, phone, sex, password, image, code);
 
             res.cookie('refreshToken', userData.refreshToken, {
                 maxAge: 1 * 60 * 60 * 1000,

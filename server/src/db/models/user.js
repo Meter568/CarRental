@@ -22,12 +22,17 @@ module.exports = (sequelize, DataTypes) => {
                 unique: true,
                 allowNull: false,
             },
+            phone: {
+                type: DataTypes.STRING,
+                unique: true,
+                allowNull: false,
+            },
             age: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
             },
             sex: {
-                type: DataTypes.ENUM('male', 'female', 'helicopter'),
+                type: DataTypes.ENUM('male', 'female', 'other'),
                 allowNull: false,
             },
             password: {
@@ -38,7 +43,7 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.STRING,
             },
             role: {
-                type: DataTypes.ENUM('super_admin', 'admin', 'user'),
+                type: DataTypes.ENUM('owner', 'admin', 'user'),
                 allowNull: false,
             },
             isBlocked: {

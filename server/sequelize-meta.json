@@ -9,6 +9,6 @@
   "20261121185313-create-location.js",
   "20261121185944-create-rental.js",
   "20261121191222-create-payment.js",
-  "20261129074734-create-token.js",
-  "20261121193044-create-verification-code.js"
+  "20261121193044-create-verification-code.js",
+  "20261129074734-create-token.js"
 ]
