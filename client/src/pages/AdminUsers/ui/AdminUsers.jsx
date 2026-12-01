@@ -28,7 +28,7 @@ import { baseUrlStatic } from '../../../shared/config';
 import { CreateUserForm } from '../../../features/create-user';
 import { EditUserForm } from '../../../features/edit-user';
 import { NotFound } from '../../../shared/ui/NotFound';
-import { TableUserSkeleton } from '../../../entities/users';
+import { TableSkeleton } from '../../../shared/ui/TableSkeleton';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
 
 const USERS_PER_PAGE = 5;
@@ -37,13 +37,14 @@ function AdminUsers() {
     const dispatch = useDispatch();
     const { users, total, isFetching, error, fullName } = useSelector((state) => state.usersData);
     const role = useSelector((state) => state.userData.data?.role);
+
     const [page, setPage] = useState(1);
     const [pendingUserId, setPendingUserId] = useState(null);
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
+    const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     const [selectedUser, setSelectedUser] = useState(null);
-    const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     useEffect(() => {
         const timerId = setTimeout(() => {
@@ -174,7 +175,10 @@ function AdminUsers() {
                                 ))}
                             </TableRow>
                         </TableHead>
-                        <TableUserSkeleton count={USERS_PER_PAGE} />
+                        <TableSkeleton
+                            count={USERS_PER_PAGE}
+                            columnCount={9}
+                        />
                     </Table>
                 </TableContainer>
             ) : users.length === 0 && !error ? (
@@ -220,6 +224,7 @@ function AdminUsers() {
                                         setSelectedUser(user);
                                         setIsOpenEditForm(true);
                                     }}
+                                    sx={{ cursor: 'pointer' }}
                                 >
                                     <TableCell onClick={(event) => event.stopPropagation()}>
                                         <Checkbox

@@ -7,6 +7,7 @@ import { LoginPage } from '../../pages/Login';
 import { ProfilePage } from '../../pages/Profile';
 import AdminLayout from '../layouts/AdminLayout';
 import { AdminUsers } from '../../pages/AdminUsers';
+import { Admins } from '../../pages/Admins';
 
 const router = createBrowserRouter([
     {
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
             {
                 path: 'users',
                 element: <AdminUsers />,
+            },
+            {
+                path: 'admins',
+                element: <Admins />,
             },
         ],
     },

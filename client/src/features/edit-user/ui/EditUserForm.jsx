@@ -298,7 +298,9 @@ function EditUserForm({ values, onUpdated, onClose }) {
                     onClick={() => setIsHidePassword((state) => !state)}
                     color="inherit"
                 >
-                    {isHidePassword ? 'The user has forgotten password' : 'Oh, he remembered'}
+                    {isHidePassword
+                        ? 'The user has forgotten password'
+                        : `Oh, ${values.sex === 'male' ? 'he' : values.sex === 'female' ? 'she' : 'it'} remembered`}
                 </Button>
                 <Box>
                     <Button

@@ -102,8 +102,7 @@ const usersSlice = createSlice({
             state.isFetching = true;
             state.error = null;
         });
-        builder.addCase(createUserThunk.fulfilled, (state, { payload }) => {
-            state.users.push(payload);
+        builder.addCase(createUserThunk.fulfilled, (state) => {
             state.isFetching = false;
         });
         builder.addCase(createUserThunk.rejected, (state, { payload }) => {
@@ -112,7 +111,7 @@ const usersSlice = createSlice({
         });
 
         builder.addCase(updateUserThunk.pending, (state) => {
-            state.isFetching = false;
+            state.isFetching = true;
             state.error = null;
         });
         builder.addCase(updateUserThunk.fulfilled, (state, { payload }) => {

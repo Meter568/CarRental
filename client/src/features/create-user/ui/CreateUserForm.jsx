@@ -30,8 +30,11 @@ import { profileSchema } from '../model/validationSchema';
 
 function CreateUserForm({ onClose }) {
     const dispatch = useDispatch();
+    
     const fileInputRef = useRef(null);
+
     const [isSubmitting, setIsSubmitting] = useState(false);
+
     const [previewUrl, setPreviewUrl] = useState('');
 
     useEffect(() => {

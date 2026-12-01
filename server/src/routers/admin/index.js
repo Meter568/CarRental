@@ -8,11 +8,12 @@ const transmissionRouter = require('./transmissionRouter');
 const engineRouter = require('./engineRouter');
 const countryRouter = require('./countryRouter');
 const brandRouter = require('./brandRouter');
+const { authOwner } = require('../../middlewares');
 
 const router = new Router();
 
 router.use('/users', userRouter);
-router.use('/admins', adminRouter);
+router.use('/admins', authOwner, adminRouter);
 router.use('/cars', carRouter);
 router.use('/types', typeRouter);
 router.use('/transmissions', transmissionRouter);
