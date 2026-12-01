@@ -1,4 +1,5 @@
 import axios from 'axios';
+import queryString from 'query-string';
 import { baseUrl, baseUrlAdmin } from '../config';
 
 const httpClientAdmin = axios.create({ baseURL: baseUrlAdmin, withCredentials: true });
@@ -32,7 +33,7 @@ httpClientAdmin.interceptors.response.use(
     },
 );
 
-export const getUsers = () => httpClientAdmin.get('/users');
+export const getUsers = (params) => httpClientAdmin.get(`/users?${queryString.stringify(params)}`);
 
 export const setUserBlocked = (id, isBlocked) => httpClientAdmin.patch(`/users/${id}/block`, { isBlocked });
 

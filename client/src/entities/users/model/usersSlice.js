@@ -5,19 +5,26 @@ const USERS_SLICE_NAME = 'users';
 
 const initialState = {
     users: [],
-    currentUser: {},
+    total: 0,
     isFetching: false,
     error: null,
+    fullName: '',
 };
 
-export const getUsersThunk = createAsyncThunk(`${USERS_SLICE_NAME}/getUsers`, async (payload, { rejectWithValue }) => {
-    try {
-        const { data } = await API.getUsers();
-        return data;
-    } catch (error) {
-        return rejectWithValue(error.response?.data?.[0]?.message || 'Can not get users');
-    }
-});
+export const getUsersThunk = createAsyncThunk(
+    `${USERS_SLICE_NAME}/getUsers`,
+    async ({ page = 1, result = 5, fullName = '' } = {}, { rejectWithValue }) => {
+        try {
+            const params = { page, result };
+            if (fullName.trim()) params.fullName = fullName.trim();
+
+            const { data } = await API.getUsers({ page, result, fullName });
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not get users');
+        }
+    },
+);
 
 export const blockUserThunk = createAsyncThunk(
     `${USERS_SLICE_NAME}/blockUser`,
@@ -27,20 +34,6 @@ export const blockUserThunk = createAsyncThunk(
             return data;
         } catch (error) {
             return rejectWithValue(error.response?.data?.[0]?.message || 'Can not block the selected user');
-        }
-    },
-);
-
-export const makeAdminThunk = createAsyncThunk(
-    `${USERS_SLICE_NAME}/makeAdmin`,
-    async (payload, { rejectWithValue }) => {
-        try {
-            const { data } = await API.makeUserAdmin(payload);
-            return data;
-        } catch (error) {
-            return rejectWithValue(
-                error.response?.data?.[0]?.message || 'Can not assign the administrator role to the selected user',
-            );
         }
     },
 );
@@ -72,6 +65,11 @@ export const updateUserThunk = createAsyncThunk(
 const usersSlice = createSlice({
     name: USERS_SLICE_NAME,
     initialState,
+    reducers: {
+        setFullName(state, { payload }) {
+            state.fullName = payload;
+        },
+    },
     extraReducers: (builder) => {
         builder.addCase(getUsersThunk.pending, (state) => {
             state.isFetching = true;
@@ -79,7 +77,8 @@ const usersSlice = createSlice({
         });
         builder.addCase(getUsersThunk.fulfilled, (state, { payload }) => {
             state.isFetching = false;
-            state.users = payload;
+            state.users = payload.users;
+            state.total = payload.total;
         });
         builder.addCase(getUsersThunk.rejected, (state, { payload }) => {
             state.isFetching = false;
@@ -95,19 +94,6 @@ const usersSlice = createSlice({
             state.isFetching = false;
         });
         builder.addCase(blockUserThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
-
-        builder.addCase(makeAdminThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
-        builder.addCase(makeAdminThunk.fulfilled, (state, { payload }) => {
-            state.users = state.users.filter((u) => u.id !== payload);
-            state.isFetching = false;
-        });
-        builder.addCase(makeAdminThunk.rejected, (state, { payload }) => {
             state.isFetching = false;
             state.error = payload;
         });
@@ -140,6 +126,8 @@ const usersSlice = createSlice({
     },
 });
 
-const { reducer } = usersSlice;
+const { reducer, actions } = usersSlice;
+
+export const { setFullName } = actions;
 
 export default reducer;

@@ -5,13 +5,14 @@ const {
     authSuperAdmin,
     upload: { uploadUserImages },
     resolveImages: { resolveUserImage },
+    paginate,
 } = require('../../middlewares');
 
 const router = new Router();
 
 router
     .route('/')
-    .get(userController.getUsers)
+    .get(paginate, userController.getUsers)
     .post(uploadUserImages.single('image'), resolveUserImage, userController.createUser);
 router.patch('/:id/block', userController.updateUserBlock);
 router.route('/:id').put(uploadUserImages.single('image'), userController.updateUser).delete(userController.deleteUser);

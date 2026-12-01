@@ -7,33 +7,37 @@ import {
     Box,
     Button,
     Checkbox,
-    CircularProgress,
     IconButton,
+    Pagination,
     Paper,
+    Skeleton,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
+    TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 
-import { blockUserThunk, getUsersThunk, makeAdminThunk } from '../../../entities/users/model/usersSlice';
+import { blockUserThunk, getUsersThunk, setFullName } from '../../../entities/users/model/usersSlice';
 import * as API from '../../../shared/api';
 import { baseUrlStatic } from '../../../shared/config';
 import { CreateUserForm } from '../../../features/create-user';
 import { EditUserForm } from '../../../features/edit-user';
 
+const USERS_PER_PAGE = 5;
+
 function AdminUsers() {
     const dispatch = useDispatch();
-    const { users, isFetching, error } = useSelector((state) => state.usersData);
+    const { users, total, isFetching, error, fullName } = useSelector((state) => state.usersData);
     const role = useSelector((state) => state.userData.data?.role);
+    const [page, setPage] = useState(1);
     const [pendingUserId, setPendingUserId] = useState(null);
-    const [actionError, setActionError] = useState('');
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
 
@@ -41,8 +45,19 @@ function AdminUsers() {
     const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     useEffect(() => {
-        dispatch(getUsersThunk());
-    }, [dispatch]);
+        const timerId = setTimeout(() => {
+            dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
+        }, 300);
+        return () => clearTimeout(timerId);
+    }, [dispatch, page, fullName]);
+
+    const pageCount = Math.max(1, Math.ceil(total / USERS_PER_PAGE));
+
+    useEffect(() => {
+        if (page > pageCount) {
+            setPage(pageCount);
+        }
+    }, [page, pageCount]);
 
     const blockUser = async (id, isBlocked) => {
         try {
@@ -57,24 +72,15 @@ function AdminUsers() {
         }
     };
 
-    const makeUserAdmin = async (id) => {
-        try {
-            dispatch(makeAdminThunk(id));
-            toast.success(`The selected user was granted the administrator role.`);
-        } catch (error) {
-            toast.error(error.message || 'Failed to assign the administrator role to the selected user');
-        }
-    };
-
-    const runUserAction = async (userId, action) => {
+    const runUserAction = async (userId, action, successMessage) => {
         setPendingUserId(userId);
-        setActionError('');
 
         try {
             await action();
-            await dispatch(getUsersThunk()).unwrap();
+            await dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName })).unwrap();
+            toast.success(successMessage);
         } catch (requestError) {
-            setActionError(
+            toast.error(
                 requestError.response?.data?.[0]?.message ||
                     requestError.response?.data?.message ||
                     requestError.message ||
@@ -86,9 +92,13 @@ function AdminUsers() {
         }
     };
 
+    const handleMakeUserAdmin = async (id) => {
+        runUserAction(id, () => API.makeUserAdmin(id), 'The selected user was granted the administrator role.');
+    };
+
     const handleDelete = (user) => {
         if (window.confirm(`Delete ${user.fullName}?`)) {
-            runUserAction(user.id, () => API.deleteUser(user.id));
+            runUserAction(user.id, () => API.deleteUser(user.id), 'User deleted successfully.');
         }
     };
 
@@ -96,6 +106,16 @@ function AdminUsers() {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5">Users</Typography>
+                <TextField
+                    label="Search user"
+                    variant="outlined"
+                    size="small"
+                    value={fullName}
+                    onChange={(event) => {
+                        dispatch(setFullName(event.target.value));
+                        setPage(1);
+                    }}
+                />
                 <Button
                     variant="contained"
                     onClick={() => setIsOpenCreateForm(true)}
@@ -103,18 +123,94 @@ function AdminUsers() {
                     Create user
                 </Button>
             </Box>
+            {error && (
+                <Alert
+                    severity="error"
+                    sx={{ mb: 2 }}
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            onClick={() => dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }))}
+                        >
+                            Retry
+                        </Button>
+                    }
+                >
+                    {error}
+                </Alert>
+            )}
             {isFetching ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-                    <CircularProgress size={28} />
-                </Box>
-            ) : users.length === 0 ? (
+                <TableContainer
+                    component={Paper}
+                    variant="outlined"
+                    sx={{ borderRadius: 1 }}
+                >
+                    <Table
+                        sx={{ minWidth: 720 }}
+                        aria-label="Loading users"
+                    >
+                        <TableHead>
+                            <TableRow sx={{ bgcolor: '#f3f5f7', '& .MuiTableCell-root': { textAlign: 'center' } }}>
+                                {[
+                                    'Blocked',
+                                    'Name',
+                                    'Image',
+                                    'Email',
+                                    'Age',
+                                    'Sex',
+                                    'Created At',
+                                    'Updated At',
+                                    'Actions',
+                                ].map((column) => (
+                                    <TableCell
+                                        key={column}
+                                        sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
+                                    >
+                                        {column}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {[...Array(USERS_PER_PAGE).keys()].map((rowIndex) => (
+                                <TableRow key={`skeleton-row-${rowIndex}`}>
+                                    {[...Array(9).keys()].map((cellIndex) => (
+                                        <TableCell key={`skeleton-cell-${cellIndex}`}>
+                                            <Skeleton
+                                                variant={
+                                                    cellIndex === 0 || cellIndex === 2
+                                                        ? 'circular'
+                                                        : cellIndex === 8
+                                                          ? 'rounded'
+                                                          : 'text'
+                                                }
+                                                width={
+                                                    cellIndex === 0
+                                                        ? 24
+                                                        : cellIndex === 2
+                                                          ? 64
+                                                          : cellIndex === 8
+                                                            ? 88
+                                                            : '80%'
+                                                }
+                                                height={cellIndex === 2 ? 64 : cellIndex === 8 ? 32 : 24}
+                                            />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            ) : users.length === 0 && !error ? (
                 <Typography
                     color="text.secondary"
                     sx={{ py: 3 }}
                 >
                     No users found.
                 </Typography>
-            ) : (
+            ) : users.length === 0 ? null : (
                 <TableContainer
                     component={Paper}
                     variant="outlined"
@@ -142,7 +238,7 @@ function AdminUsers() {
                                 </TableCell>
                             </TableRow>
                         </TableHead>
-                        <TableBody>
+                        <TableBody sx={{ '& .MuiTableCell-root': { textAlign: 'center' } }}>
                             {users.map((user) => (
                                 <TableRow
                                     key={user.id}
@@ -185,7 +281,7 @@ function AdminUsers() {
                                                 disabled={pendingUserId === user.id}
                                                 onClick={(event) => {
                                                     event.stopPropagation();
-                                                    makeUserAdmin(user.id);
+                                                    handleMakeUserAdmin(user.id);
                                                 }}
                                                 sx={{ mr: 1 }}
                                             >
@@ -214,10 +310,31 @@ function AdminUsers() {
                     </Table>
                 </TableContainer>
             )}
-            {isOpenCreateForm && <CreateUserForm onClose={() => setIsOpenCreateForm(false)} />}
+            {total > USERS_PER_PAGE && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                    <Pagination
+                        count={pageCount}
+                        page={page}
+                        onChange={(_, value) => setPage(value)}
+                        disabled={isFetching}
+                        aria-label="Users pagination"
+                    />
+                </Box>
+            )}
+            {isOpenCreateForm && (
+                <CreateUserForm
+                    onClose={() => {
+                        setIsOpenCreateForm(false);
+                        dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
+                    }}
+                />
+            )}
             {isOpenEditForm && (
                 <EditUserForm
                     values={selectedUser}
+                    onUpdated={() => {
+                        dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
+                    }}
                     onClose={() => {
                         setIsOpenEditForm(false);
                         setSelectedUser(null);

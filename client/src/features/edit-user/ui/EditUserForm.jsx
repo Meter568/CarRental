@@ -29,7 +29,7 @@ import { initialValues } from '../model/initialValues';
 import { profileSchema } from '../model/validationSchema';
 import { baseUrlStatic } from '../../../shared/config';
 
-function EditUserForm({ values, onClose }) {
+function EditUserForm({ values, onUpdated, onClose }) {
     const dispatch = useDispatch();
     const fileInputRef = useRef(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,6 +71,7 @@ function EditUserForm({ values, onClose }) {
 
             await dispatch(updateUserThunk({ id: values.id, userData: formData })).unwrap();
             toast.success('User updated');
+            onUpdated();
             resetForm();
             onClose();
         } catch (error) {

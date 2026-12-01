@@ -2,77 +2,11 @@ const createHttpError = require('http-errors');
 const bcrypt = require('bcrypt');
 const path = require('path');
 
-const { User, sequelize } = require('../../db/models');
+const { User, sequelize, Sequelize } = require('../../db/models');
 const { staticPath } = require('../../config/staticConfig');
 const deleteFile = require('../../utils/deleteFile');
 
 class UserController {
-    async getUsers(req, res, next) {
-        try {
-            const users = await User.findAll({
-                where: { role: 'user' },
-                attributes: { exclude: ['password'] },
-                raw: true,
-                order: ['id'],
-            });
-
-            res.status(200).send(users);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async updateUserBlock(req, res, next) {
-        try {
-            const { id } = req.params;
-            const { isBlocked } = req.body;
-
-            if (typeof isBlocked !== 'boolean') {
-                return next(createHttpError(400, 'isBlocked must be a boolean'));
-            }
-
-            const user = await User.findOne({ where: { id, role: 'user' } });
-
-            if (!user) {
-                return next(createHttpError(404, 'User not found'));
-            }
-
-            await user.update({ isBlocked });
-            res.status(200).send({ id: user.id, isBlocked: user.isBlocked });
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async deleteUser(req, res, next) {
-        try {
-            const count = await User.destroy({ where: { id: req.params.id, role: 'user' } });
-
-            if (!count) {
-                return next(createHttpError(404, 'User not found'));
-            }
-
-            res.status(204).end();
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async makeAdmin(req, res, next) {
-        try {
-            const user = await User.findOne({ where: { id: req.params.id, role: 'user' } });
-
-            if (!user) {
-                return next(createHttpError(404, 'User not found'));
-            }
-
-            await user.update({ role: 'admin' });
-            res.status(200).send(user.id);
-        } catch (error) {
-            next(error);
-        }
-    }
-
     async createUser(req, res, next) {
         const transaction = await sequelize.transaction();
         try {
@@ -107,10 +41,52 @@ class UserController {
             delete user.password;
             res.status(201).send(user);
         } catch (error) {
-            console.log(error);
             if (transaction && !transaction.finished) {
                 await transaction.rollback();
             }
+            next(error);
+        }
+    }
+
+    async getUsers(req, res, next) {
+        try {
+            const { limit, offset } = req.pagination;
+
+            const fullName = typeof req.query.fullName === 'string' ? req.query.fullName.trim() : '';
+
+            const { count: total, rows: users } = await User.findAndCountAll({
+                where: { fullName: { [Sequelize.Op.iLike]: `%${fullName}%` }, role: 'user' },
+                attributes: { exclude: ['password'] },
+                raw: true,
+                limit,
+                offset,
+                order: ['id'],
+            });
+
+            res.status(200).send({ users, total });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async updateUserBlock(req, res, next) {
+        try {
+            const { id } = req.params;
+            const { isBlocked } = req.body;
+
+            if (typeof isBlocked !== 'boolean') {
+                return next(createHttpError(400, 'isBlocked must be a boolean'));
+            }
+
+            const user = await User.findOne({ where: { id, role: 'user' } });
+
+            if (!user) {
+                return next(createHttpError(404, 'User not found'));
+            }
+
+            await user.update({ isBlocked });
+            res.status(200).send({ id: user.id, isBlocked: user.isBlocked });
+        } catch (error) {
             next(error);
         }
     }
@@ -171,7 +147,55 @@ class UserController {
             await transaction.commit();
             res.status(200).send(updatedUser);
         } catch (error) {
-            await transaction.rollback();
+            if (transaction && !transaction.finished) {
+                await transaction.rollback();
+            }
+            next(error);
+        }
+    }
+
+    async makeAdmin(req, res, next) {
+        try {
+            const user = await User.findOne({ where: { id: req.params.id, role: 'user' } });
+
+            if (!user) {
+                return next(createHttpError(404, 'User not found'));
+            }
+
+            await user.update({ role: 'admin' });
+            res.status(200).send(user.id);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async deleteUser(req, res, next) {
+        const transaction = await sequelize.transaction();
+        try {
+            const { id } = req.params;
+
+            const candidate = await User.findByPk(id, { transaction });
+
+            if (candidate) {
+                const imagePath = path.resolve(staticPath, 'images', 'users', candidate.image);
+                await deleteFile(imagePath);
+            } else {
+                return next(createHttpError(404, 'User not found :('));
+            }
+
+            const count = await User.destroy({ where: { id: req.params.id, role: 'user' } });
+
+            if (!count) {
+                await transaction.rollback();
+                return next(createHttpError(400, 'Failed to delete user'));
+            }
+
+            await transaction.commit();
+            res.status(204).end();
+        } catch (error) {
+            if (transaction && !transaction.finished) {
+                await transaction.rollback();
+            }
             next(error);
         }
     }
