@@ -24,4 +24,8 @@ export {
     deleteAdmin,
     createAdmin,
     updateAdminByOwner,
+    getCountries,
+    createCountry,
+    updateCountry,
+    deleteCountry,
 } from './instanceAdmin';

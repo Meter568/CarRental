@@ -58,3 +58,12 @@ export const deleteAdmin = (id) => httpClientAdmin.delete(`/admins/${id}`);
 export const createAdmin = (userData) => httpClientAdmin.post('/admins', userData);
 
 export const updateAdminByOwner = (id, adminData) => httpClientAdmin.put(`/admins/${id}`, adminData);
+
+// Manage countries
+export const getCountries = (params) => httpClientAdmin.get(`/countries?${queryString.stringify(params)}`);
+
+export const createCountry = (body) => httpClientAdmin.post(`/countries`, body);
+
+export const updateCountry = (id, body) => httpClientAdmin.put(`/countries/${id}`, body);
+
+export const deleteCountry = (id) => httpClientAdmin.delete(`/countries/${id}`);

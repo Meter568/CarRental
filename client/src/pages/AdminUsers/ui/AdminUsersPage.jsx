@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { blockAdminThunk, getAdminsThunk, setFullName } from '../../../entities/admins/model/adminsSlice';
 import toast from 'react-hot-toast';
 import {
     Alert,
@@ -20,39 +19,41 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import { NotFound } from '../../../shared/ui/NotFound';
-import { TableSkeleton } from '../../../shared/ui/TableSkeleton';
+
+import { blockUserThunk, getUsersThunk, setFullName } from '../../../entities/users/model/usersSlice';
 import * as API from '../../../shared/api';
 import { baseUrlStatic } from '../../../shared/config';
+import { CreateUserForm } from '../../../features/create-user';
+import { EditUserForm } from '../../../features/edit-user';
+import { NotFound } from '../../../shared/ui/NotFound';
+import { TableSkeleton } from '../../../shared/ui/TableSkeleton';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
-import { CreateAdminForm } from '../../../features/create-admin';
-import { EditAdminForm } from '../../../features/edit-admin';
 
-const ADMINS_PER_PAGE = 5;
+const USERS_PER_PAGE = 5;
 
-function Admins() {
+function AdminUsersPage() {
     const dispatch = useDispatch();
-    const { admins, total, isFetching, error, fullName } = useSelector((state) => state.adminsData);
+    const { users, total, isFetching, error, fullName } = useSelector((state) => state.usersData);
     const role = useSelector((state) => state.userData.data?.role);
 
     const [page, setPage] = useState(1);
-    const [pendingAdminId, setPendingAdminId] = useState(null);
+    const [pendingUserId, setPendingUserId] = useState(null);
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
     const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
-    const [selectedAdmin, setSelectedAdmin] = useState(null);
+    const [selectedUser, setSelectedUser] = useState(null);
 
     useEffect(() => {
         const timerId = setTimeout(() => {
-            dispatch(getAdminsThunk({ page, result: ADMINS_PER_PAGE, fullName }));
+            dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
         }, 300);
         return () => clearTimeout(timerId);
     }, [dispatch, page, fullName]);
 
-    const pageCount = Math.max(1, Math.ceil(total / ADMINS_PER_PAGE));
+    const pageCount = Math.max(1, Math.ceil(total / USERS_PER_PAGE));
 
     useEffect(() => {
         if (page > pageCount) {
@@ -60,25 +61,25 @@ function Admins() {
         }
     }, [page, pageCount]);
 
-    const blockAdmin = async (id, isBlocked) => {
+    const blockUser = async (id, isBlocked) => {
         try {
-            dispatch(blockAdminThunk({ id, isBlocked }));
+            dispatch(blockUserThunk({ id, isBlocked }));
             if (isBlocked) {
-                toast.success(`The selected admin has been blocked.`);
+                toast.success(`The selected user has been blocked.`);
             } else {
-                toast.success(`The selected admin has been unblocked.`);
+                toast.success(`The selected user has been unblocked.`);
             }
         } catch (error) {
-            toast.error(error.message || 'Failed to ban the selected admin');
+            toast.error(error.message || 'Failed to ban the selected user');
         }
     };
 
-    const runAdminAction = async (adminId, action, successMessage) => {
-        setPendingAdminId(adminId);
+    const runUserAction = async (userId, action, successMessage) => {
+        setPendingUserId(userId);
 
         try {
             await action();
-            dispatch(getAdminsThunk({ page, result: ADMINS_PER_PAGE, fullName }));
+            await dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName })).unwrap();
             toast.success(successMessage);
         } catch (requestError) {
             toast.error(
@@ -89,26 +90,26 @@ function Admins() {
                     'Could not update user',
             );
         } finally {
-            setPendingAdminId(null);
+            setPendingUserId(null);
         }
     };
 
-    const handleMakeAdminUser = async (id) => {
-        runAdminAction(id, () => API.makeAdminUser(id), `The selected admin was granted the user role`);
+    const handleMakeUserAdmin = async (id) => {
+        runUserAction(id, () => API.makeUserAdmin(id), 'The selected user was granted the administrator role.');
     };
 
-    const handleDelete = (admin) => {
-        if (window.confirm(`Delete ${admin.fullName}?`)) {
-            runAdminAction(admin.id, () => API.deleteAdmin(admin.id), 'Admin deleted successfully');
+    const handleDelete = (user) => {
+        if (window.confirm(`Delete ${user.fullName}?`)) {
+            runUserAction(user.id, () => API.deleteUser(user.id), 'User deleted successfully.');
         }
     };
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h5">Admins</Typography>
+                <Typography variant="h5">Users</Typography>
                 <TextField
-                    label="Search admin"
+                    label="Search user"
                     variant="outlined"
                     size="small"
                     value={fullName}
@@ -121,7 +122,7 @@ function Admins() {
                     variant="contained"
                     onClick={() => setIsOpenCreateForm(true)}
                 >
-                    Create admin
+                    Create user
                 </Button>
             </Box>
             {error && (
@@ -132,7 +133,7 @@ function Admins() {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={() => dispatch(getAdminsThunk({ page, result: ADMINS_PER_PAGE, fullName }))}
+                            onClick={() => dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }))}
                         >
                             Retry
                         </Button>
@@ -149,7 +150,7 @@ function Admins() {
                 >
                     <Table
                         sx={{ minWidth: 720 }}
-                        aria-label="Loading admins"
+                        aria-label="Loading users"
                     >
                         <TableHead>
                             <TableRow sx={{ bgcolor: '#f3f5f7', '& .MuiTableCell-root': { textAlign: 'center' } }}>
@@ -175,17 +176,17 @@ function Admins() {
                             </TableRow>
                         </TableHead>
                         <TableSkeleton
-                            count={ADMINS_PER_PAGE}
-                            columnCount={10}
+                            count={USERS_PER_PAGE}
+                            columnCount={9}
                         />
                     </Table>
                 </TableContainer>
-            ) : admins.length === 0 && !error ? (
+            ) : users.length === 0 && !error ? (
                 <NotFound
-                    heading={'No admins found'}
-                    text={'Try changing the search query or create a new admin.'}
+                    heading={'No users found'}
+                    text={'Try changing the search query or create a new user.'}
                 />
-            ) : admins.length === 0 ? null : (
+            ) : users.length === 0 ? null : (
                 <TableContainer
                     component={Paper}
                     variant="outlined"
@@ -193,12 +194,12 @@ function Admins() {
                 >
                     <Table
                         sx={{ minWidth: 720 }}
-                        aria-label="Admins"
+                        aria-label="Users"
                     >
                         <TableHead>
                             <TableRow sx={{ bgcolor: '#f3f5f7', '& .MuiTableCell-root': { textAlign: 'center' } }}>
                                 <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Blocked</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Full Name</TableCell>
+                                <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Image</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
                                 <TableCell sx={{ fontWeight: 700 }}>Phone</TableCell>
@@ -215,39 +216,39 @@ function Admins() {
                             </TableRow>
                         </TableHead>
                         <TableBody sx={{ '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                            {admins.map((admin) => (
+                            {users.map((user) => (
                                 <TableRow
-                                    key={admin.id}
+                                    key={user.id}
                                     hover
                                     onClick={() => {
-                                        setSelectedAdmin(admin);
+                                        setSelectedUser(user);
                                         setIsOpenEditForm(true);
                                     }}
                                     sx={{ cursor: 'pointer' }}
                                 >
                                     <TableCell onClick={(event) => event.stopPropagation()}>
                                         <Checkbox
-                                            checked={Boolean(admin.isBlocked)}
-                                            disabled={pendingAdminId === admin.id}
-                                            onChange={(event) => blockAdmin(admin.id, event.target.checked)}
+                                            checked={Boolean(user.isBlocked)}
+                                            disabled={pendingUserId === user.id}
+                                            onChange={(event) => blockUser(user.id, event.target.checked)}
                                         />
                                     </TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                        {admin.fullName}
+                                        {user.fullName}
                                     </TableCell>
                                     <TableCell>
                                         <Avatar
-                                            src={admin?.image ? `${baseUrlStatic}/users/${admin.image}` : undefined}
-                                            alt={admin?.fullName || 'Someone Admin'}
+                                            src={user?.image ? `${baseUrlStatic}/users/${user.image}` : undefined}
+                                            alt={user?.fullName || 'Someone User'}
                                             sx={{ width: 80, height: 80, bgcolor: '#133958' }}
                                         />
                                     </TableCell>
-                                    <TableCell>{admin.email}</TableCell>
-                                    <TableCell>{admin.phone}</TableCell>
-                                    <TableCell>{admin.age}</TableCell>
-                                    <TableCell sx={{ textTransform: 'capitalize' }}>{admin.sex}</TableCell>
-                                    <TableCell>{admin.createdAt}</TableCell>
-                                    <TableCell>{admin.updatedAt}</TableCell>
+                                    <TableCell>{user.email}</TableCell>
+                                    <TableCell>{user.phone}</TableCell>
+                                    <TableCell>{user.age}</TableCell>
+                                    <TableCell sx={{ textTransform: 'capitalize' }}>{user.sex}</TableCell>
+                                    <TableCell>{user.createdAt}</TableCell>
+                                    <TableCell>{user.updatedAt}</TableCell>
                                     <TableCell
                                         align="right"
                                         sx={{ whiteSpace: 'nowrap' }}
@@ -255,26 +256,26 @@ function Admins() {
                                         {role === 'owner' && (
                                             <Button
                                                 size="small"
-                                                startIcon={<PersonOutlinedIcon />}
-                                                disabled={pendingAdminId === admin.id}
+                                                startIcon={<AdminPanelSettingsOutlinedIcon />}
+                                                disabled={pendingUserId === user.id}
                                                 onClick={(event) => {
                                                     event.stopPropagation();
-                                                    handleMakeAdminUser(admin.id);
+                                                    handleMakeUserAdmin(user.id);
                                                 }}
                                                 sx={{ mr: 1 }}
                                             >
-                                                Make user
+                                                Make admin
                                             </Button>
                                         )}
                                         <Tooltip title="Delete user">
                                             <span>
                                                 <IconButton
                                                     color="error"
-                                                    aria-label={`Delete ${admin.fullName}`}
-                                                    disabled={pendingAdminId === admin.id}
+                                                    aria-label={`Delete ${user.fullName}`}
+                                                    disabled={pendingUserId === user.id}
                                                     onClick={(event) => {
                                                         event.stopPropagation();
-                                                        handleDelete(admin);
+                                                        handleDelete(user);
                                                     }}
                                                 >
                                                     <DeleteOutlinedIcon />
@@ -288,32 +289,32 @@ function Admins() {
                     </Table>
                 </TableContainer>
             )}
-            {total > ADMINS_PER_PAGE && (
+            {total > USERS_PER_PAGE && (
                 <CustomPagination
                     pageCount={pageCount}
                     page={page}
                     setPage={setPage}
                     isFetching={isFetching}
-                    aria_label={'Admins pagination'}
+                    aria_label={'Users pagination'}
                 />
             )}
             {isOpenCreateForm && (
-                <CreateAdminForm
+                <CreateUserForm
                     onClose={() => {
                         setIsOpenCreateForm(false);
-                        dispatch(getAdminsThunk({ page, result: ADMINS_PER_PAGE, fullName }));
+                        dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
                     }}
                 />
             )}
             {isOpenEditForm && (
-                <EditAdminForm
-                    values={selectedAdmin}
+                <EditUserForm
+                    values={selectedUser}
                     onUpdated={() => {
-                        dispatch(getAdminsThunk({ page, result: ADMINS_PER_PAGE, fullName }));
+                        dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);
-                        setSelectedAdmin(null);
+                        setSelectedUser(null);
                     }}
                 />
             )}
@@ -321,4 +322,4 @@ function Admins() {
     );
 }
 
-export default Admins;
+export default AdminUsersPage;

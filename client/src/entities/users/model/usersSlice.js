@@ -18,7 +18,7 @@ export const getUsersThunk = createAsyncThunk(
             const params = { page, result };
             if (fullName.trim()) params.fullName = fullName.trim();
 
-            const { data } = await API.getUsers({ page, result, fullName });
+            const { data } = await API.getUsers(params);
             return data;
         } catch (error) {
             return rejectWithValue(error.response?.data?.[0]?.message || 'Can not get users');

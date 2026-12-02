@@ -6,8 +6,9 @@ import { RegisterPage } from '../../pages/Register';
 import { LoginPage } from '../../pages/Login';
 import { ProfilePage } from '../../pages/Profile';
 import AdminLayout from '../layouts/AdminLayout';
-import { AdminUsers } from '../../pages/AdminUsers';
-import { Admins } from '../../pages/Admins';
+import { AdminUsersPage } from '../../pages/AdminUsers';
+import { AdminsPage } from '../../pages/Admins';
+import { CountriesPage } from '../../pages/Countries';
 
 const router = createBrowserRouter([
     {
@@ -42,11 +43,15 @@ const router = createBrowserRouter([
         children: [
             {
                 path: 'users',
-                element: <AdminUsers />,
+                element: <AdminUsersPage />,
             },
             {
                 path: 'admins',
-                element: <Admins />,
+                element: <AdminsPage />,
+            },
+            {
+                path: 'countries',
+                element: <CountriesPage />,
             },
         ],
     },

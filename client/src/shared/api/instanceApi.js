@@ -45,8 +45,7 @@ export const loginUser = (data) => httpClient.post('/users/login', data);
 
 export const registerUser = (data) => httpClient.post('/users/registration', data);
 
-export const sendRegistrationCode = (email) =>
-    httpClient.post('/users/registration/send-code', { email });
+export const sendRegistrationCode = (email) => httpClient.post('/users/registration/send-code', { email });
 
 export const refreshUser = () => httpClient.get('/users/refresh');
 

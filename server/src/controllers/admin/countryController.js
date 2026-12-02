@@ -17,11 +17,14 @@ class CountryController {
 
     async getCountries(req, res, next) {
         try {
-            const countries = await Country.findAll({
+            const { limit, offset } = req.pagination;
+            const { count: total, rows: countries } = await Country.findAndCountAll({
                 raw: true,
                 order: ['id'],
+                limit,
+                offset,
             });
-            res.status(200).send(countries);
+            res.status(200).send({ countries, total });
         } catch (error) {
             next(error);
         }

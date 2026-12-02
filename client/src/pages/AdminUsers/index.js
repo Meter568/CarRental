@@ -1,1 +1,1 @@
-export { default as AdminUsers } from './ui/AdminUsers';
+export { default as AdminUsersPage } from './ui/AdminUsersPage';
