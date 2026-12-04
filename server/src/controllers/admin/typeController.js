@@ -1,7 +1,7 @@
 const path = require('path');
 const createHttpError = require('http-errors');
 
-const { Type, sequelize } = require('../../db/models');
+const { Type, sequelize, Sequelize } = require('../../db/models');
 const { staticPath } = require('../../config/staticConfig');
 const deleteFile = require('../../utils/deleteFile');
 
@@ -24,11 +24,18 @@ class TypeController {
 
     async getTypes(req, res, next) {
         try {
-            const types = await Type.findAll({
+            const { limit, offset } = req.pagination;
+
+            const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+
+            const { count: total, rows: types } = await Type.findAndCountAll({
+                where: { title: { [Sequelize.Op.iLike]: `%${title}%` } },
                 raw: true,
                 order: ['id'],
+                limit,
+                offset,
             });
-            res.status(200).send(types);
+            res.status(200).send({ types, total });
         } catch (error) {
             next(error);
         }
@@ -37,19 +44,17 @@ class TypeController {
     async updateType(req, res, next) {
         const t = await sequelize.transaction();
         try {
-            const {
-                file: { filename },
-                body,
-                params: { id },
-            } = req;
-
-            const uploadedFilePath = path.resolve(staticPath, 'images', 'types', filename);
+            const { file, body, params: { id } } = req;
+            const filename = file?.filename;
 
             const typeById = await Type.findByPk(id, { transaction: t });
 
             if (!typeById) {
                 await t.rollback();
-                await deleteFile(uploadedFilePath);
+                if (filename) {
+                    const uploadedFilePath = path.resolve(staticPath, 'images', 'types', filename);
+                    await deleteFile(uploadedFilePath);
+                }
                 return next(createHttpError(404, 'Type not found ):'));
             }
 
@@ -69,11 +74,14 @@ class TypeController {
 
             if (count === 0) {
                 await t.rollback();
-                await deleteFile(uploadedFilePath);
+                if (filename) {
+                    const uploadedFilePath = path.resolve(staticPath, 'images', 'types', filename);
+                    await deleteFile(uploadedFilePath);
+                }
                 return next(createHttpError(404, 'Type not found ):'));
             }
 
-            if (oldImage && oldImage !== filename) {
+            if (filename && oldImage && oldImage !== filename) {
                 const oldImagePath = path.resolve(staticPath, 'images', 'types', oldImage);
                 await deleteFile(oldImagePath);
             }

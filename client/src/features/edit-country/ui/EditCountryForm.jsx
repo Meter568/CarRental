@@ -58,7 +58,7 @@ function EditCountryForm({ values, onUpdated, onClose }) {
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        Enter title fro the new country
+                        Enter title for the exist country
                     </Typography>
                 </Box>
                 <IconButton

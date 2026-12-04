@@ -7,3 +7,10 @@ important.txt
 
 server/public/images/users/*
 !server/public/images/users/Burzhuy_Ananasovich.png
+
+server/public/images/types/*
+!server/public/images/users/convertible.png
+!server/public/images/users/hatchback.png
+!server/public/images/users/pickup.png
+!server/public/images/users/sedan.png
+!server/public/images/users/suv.png

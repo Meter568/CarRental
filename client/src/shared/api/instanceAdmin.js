@@ -96,3 +96,12 @@ export const createTransmission = (body) => httpClientAdmin.post(`/transmissions
 export const updateTransmission = (id, body) => httpClientAdmin.put(`/transmissions/${id}`, body);
 
 export const deleteTransmission = (id) => httpClientAdmin.delete(`/transmissions/${id}`);
+
+// Manage types
+export const getTypesForAdmin = (params) => httpClientAdmin.get(`/types?${queryString.stringify(params)}`);
+
+export const createType = (body) => httpClientAdmin.post(`/types`, body);
+
+export const updateType = (id, body) => httpClientAdmin.put(`/types/${id}`, body);
+
+export const deleteType = (id) => httpClientAdmin.delete(`/types/${id}`);

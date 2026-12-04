@@ -107,7 +107,7 @@ function EditTransmissionForm({ values, onUpdated, onClose }) {
             onClose={onClose}
             fullWidth
             maxWidth="sm"
-            aria-labelledby="create-country-title"
+            aria-labelledby="create-transmission-title"
             slotProps={{ paper: { sx: { borderRadius: 2, overflow: 'hidden' } } }}
         >
             <Formik

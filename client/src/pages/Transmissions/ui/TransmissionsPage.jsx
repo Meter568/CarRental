@@ -320,7 +320,7 @@ function TransmissionsPage() {
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);
-                        setSelectedEngine(null);
+                        setSelectedTransmission(null);
                     }}
                 />
             )}

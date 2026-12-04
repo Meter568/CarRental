@@ -41,4 +41,8 @@ export {
     createTransmission,
     updateTransmission,
     deleteTransmission,
+    getTypesForAdmin,
+    createType,
+    updateType,
+    deleteType,
 } from './instanceAdmin';
