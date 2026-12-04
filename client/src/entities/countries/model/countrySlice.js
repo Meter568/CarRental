@@ -8,17 +8,33 @@ const initialState = {
     total: 0,
     isFetching: false,
     error: null,
+    title: '',
+    countriesForSelect: [],
+    isFetchingSelect: false,
+    selectError: null,
 };
 
 export const getCountriesThunk = createAsyncThunk(
     `${COUNTRY_SLICE_NAME}/getCountries`,
-    async ({ page, result }, { rejectWithValue }) => {
+    async ({ page, result, title }, { rejectWithValue }) => {
         try {
             const params = { page, result };
+            if (title.trim()) params.title = title.trim();
             const { data } = await API.getCountries(params);
             return data;
         } catch (error) {
-            console.log(error);
+            return rejectWithValue(error);
+        }
+    },
+);
+
+export const getCountriesForSelectThunk = createAsyncThunk(
+    `${COUNTRY_SLICE_NAME}/getCountriesForSelect`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.getCountriesForSelect();
+            return data;
+        } catch (error) {
             return rejectWithValue(error);
         }
     },
@@ -49,6 +65,11 @@ const setError = (state, { payload }) => {
 const countrySlice = createSlice({
     name: COUNTRY_SLICE_NAME,
     initialState,
+    reducers: {
+        setCountryTitle(state, { payload }) {
+            state.title = payload;
+        },
+    },
     extraReducers: (builder) => {
         builder.addCase(getCountriesThunk.pending, setFetching);
         builder.addCase(getCountriesThunk.fulfilled, (state, { payload }) => {
@@ -57,6 +78,19 @@ const countrySlice = createSlice({
             state.total = payload.total;
         });
         builder.addCase(getCountriesThunk.rejected, setError);
+
+        builder.addCase(getCountriesForSelectThunk.pending, (state) => {
+            state.isFetchingSelect = true;
+            state.selectError = null;
+        });
+        builder.addCase(getCountriesForSelectThunk.fulfilled, (state, { payload }) => {
+            state.countriesForSelect = payload;
+            state.isFetchingSelect = false;
+        });
+        builder.addCase(getCountriesForSelectThunk.rejected, (state, { payload }) => {
+            state.selectError = payload;
+            state.isFetchingSelect = false;
+        });
 
         builder.addCase(updateCountryThunk.pending, setFetching);
         builder.addCase(updateCountryThunk.fulfilled, (state, { payload }) => {
@@ -67,6 +101,8 @@ const countrySlice = createSlice({
     },
 });
 
-const { reducer } = countrySlice;
+const { reducer, actions } = countrySlice;
+
+export const { setCountryTitle } = actions;
 
 export default reducer;

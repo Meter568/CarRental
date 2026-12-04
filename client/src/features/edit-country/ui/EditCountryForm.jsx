@@ -15,9 +15,8 @@ import {
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { Form, Formik } from 'formik';
 
-import { countrySchema } from '../model/validationSchema';
-import { initialValues } from '../model/initialValues';
-import { updateCountryThunk } from '../../../entities/countries/model/countrySlice';
+import { initialValues, countrySchema } from '../../../entities/countries';
+import { updateCountryThunk } from '../../../entities/countries';
 
 function EditCountryForm({ values, onUpdated, onClose }) {
     const dispatch = useDispatch();

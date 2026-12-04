@@ -16,4 +16,6 @@ router
     .put(validate(COUNTRY_SCHEMA), countryController.updateCountry)
     .delete(countryController.deleteCountry);
 
+router.route('/select').get(countryController.getCountriesForSelect);
+
 module.exports = router;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Form, Formik } from 'formik';
+import toast from 'react-hot-toast';
 import {
     Box,
     Button,
@@ -14,9 +15,7 @@ import {
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 
 import * as API from '../../../shared/api';
-import { initialValues } from '../model/initialValues';
-import { countrySchema } from '../model/validationSchema';
-import toast from 'react-hot-toast';
+import { initialValues, countrySchema } from '../../../entities/countries';
 
 function CreateCountryForm({ onClose }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,7 +51,7 @@ function CreateCountryForm({ onClose }) {
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        Enter title fro the new country
+                        Enter title for the new country
                     </Typography>
                 </Box>
                 <IconButton

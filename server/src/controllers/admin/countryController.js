@@ -1,5 +1,5 @@
 const createHttpError = require('http-errors');
-const { Country, sequelize } = require('../../db/models');
+const { Country, sequelize, Sequelize } = require('../../db/models');
 
 class CountryController {
     async createCountry(req, res, next) {
@@ -18,13 +18,26 @@ class CountryController {
     async getCountries(req, res, next) {
         try {
             const { limit, offset } = req.pagination;
+
+            const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+
             const { count: total, rows: countries } = await Country.findAndCountAll({
+                where: { title: { [Sequelize.Op.iLike]: `%${title}%` } },
                 raw: true,
                 order: ['id'],
                 limit,
                 offset,
             });
             res.status(200).send({ countries, total });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async getCountriesForSelect(req, res, next) {
+        try {
+            const countries = await Country.findAll({ attributes: ['id', 'title'] });
+            res.status(200).send(countries);
         } catch (error) {
             next(error);
         }

@@ -17,7 +17,7 @@ function MainLayount() {
                 component="main"
                 sx={{
                     flex: 1,
-                    paddingInline: '50px',
+                    paddingInline: { xs: 2, sm: 3, md: '50px' },
                 }}
             >
                 <Outlet />

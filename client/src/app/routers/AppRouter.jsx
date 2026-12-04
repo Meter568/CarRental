@@ -9,6 +9,7 @@ import AdminLayout from '../layouts/AdminLayout';
 import { AdminUsersPage } from '../../pages/AdminUsers';
 import { AdminsPage } from '../../pages/Admins';
 import { CountriesPage } from '../../pages/Countries';
+import { BrandsPage } from '../../pages/Brands';
 
 const router = createBrowserRouter([
     {
@@ -52,6 +53,10 @@ const router = createBrowserRouter([
             {
                 path: 'countries',
                 element: <CountriesPage />,
+            },
+            {
+                path: 'brands',
+                element: <BrandsPage />,
             },
         ],
     },

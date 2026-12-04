@@ -1,5 +1,5 @@
 const createHttpError = require('http-errors');
-const { Country, Brand, sequelize } = require('../../db/models');
+const { Country, Brand, sequelize, Sequelize } = require('../../db/models');
 
 class BrandController {
     async createBrand(req, res, next) {
@@ -17,16 +17,29 @@ class BrandController {
 
     async getBrands(req, res, next) {
         try {
-            const brands = await Brand.findAll({
+            const { limit, offset } = req.pagination;
+
+            const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+            const country = typeof req.query.country === 'string' ? req.query.country.trim() : '';
+
+            const { count: total, rows: data } = await Brand.findAndCountAll({
+                where: { title: { [Sequelize.Op.iLike]: `%${title}%` } },
                 attributes: { exclude: ['countryId'] },
                 include: {
                     model: Country,
                     attributes: ['title'],
                     required: true,
+                    ...(country && {
+                        where: { title: { [Sequelize.Op.iLike]: `%${country}%` } },
+                    }),
                 },
+                distinct: true,
+                order: ['id'],
+                limit,
+                offset,
             });
 
-            const data = brands.map((brand) => {
+            const brands = data.map((brand) => {
                 const { Country, ...brandData } = brand.toJSON();
 
                 return {
@@ -35,7 +48,7 @@ class BrandController {
                 };
             });
 
-            res.status(200).send(data);
+            res.status(200).send({ brands, total });
         } catch (error) {
             next(error);
         }

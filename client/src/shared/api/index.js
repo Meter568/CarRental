@@ -25,7 +25,12 @@ export {
     createAdmin,
     updateAdminByOwner,
     getCountries,
+    getCountriesForSelect,
     createCountry,
     updateCountry,
     deleteCountry,
+    getBrands,
+    createBrand,
+    updateBrand,
+    deleteBrand,
 } from './instanceAdmin';
