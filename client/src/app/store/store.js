@@ -6,6 +6,7 @@ import { usersReducer } from '../../entities/users';
 import { adminsReducer } from '../../entities/admins';
 import { countryReducer } from '../../entities/countries';
 import { brandReducer } from '../../entities/brands';
+import { engineReducer } from '../../entities/engines';
 
 export const store = configureStore({
     reducer: {
@@ -16,5 +17,6 @@ export const store = configureStore({
         adminsData: adminsReducer,
         countriesData: countryReducer,
         brandsData: brandReducer,
+        enginesData: engineReducer,
     },
 });

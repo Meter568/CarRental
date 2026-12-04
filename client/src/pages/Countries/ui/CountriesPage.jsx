@@ -146,7 +146,16 @@ function CountriesPage() {
                         />
                     </Box>
                 </Paper>
-                <Box sx={{ flex: 1, width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        width: '100%',
+                        minWidth: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignSelf: 'stretch',
+                    }}
+                >
                     {isFetching ? (
                         <TableContainer
                             component={Paper}
@@ -217,7 +226,7 @@ function CountriesPage() {
                     ) : countries.length === 0 && !error ? (
                         <NotFound
                             heading={'No countries found'}
-                            text={'Create a new country'}
+                            text={'Try changing the search query or create a new country.'}
                         />
                     ) : countries.length === 0 ? null : (
                         <TableContainer

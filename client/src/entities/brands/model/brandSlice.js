@@ -20,7 +20,7 @@ export const getBrandsThunk = createAsyncThunk(
             const { data } = await API.getBrands(params);
             return data;
         } catch (error) {
-            return rejectWithValue(error);
+            return rejectWithValue(error.response.data);
         }
     },
 );

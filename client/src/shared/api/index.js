@@ -33,4 +33,8 @@ export {
     createBrand,
     updateBrand,
     deleteBrand,
+    getEngines,
+    createEngine,
+    updateEngine,
+    deleteEngine,
 } from './instanceAdmin';

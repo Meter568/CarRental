@@ -23,7 +23,7 @@ export const getCountriesThunk = createAsyncThunk(
             const { data } = await API.getCountries(params);
             return data;
         } catch (error) {
-            return rejectWithValue(error);
+            return rejectWithValue(error.response.data);
         }
     },
 );
@@ -35,7 +35,7 @@ export const getCountriesForSelectThunk = createAsyncThunk(
             const { data } = await API.getCountriesForSelect();
             return data;
         } catch (error) {
-            return rejectWithValue(error);
+            return rejectWithValue(error.response.data);
         }
     },
 );

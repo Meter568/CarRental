@@ -10,6 +10,7 @@ import { AdminUsersPage } from '../../pages/AdminUsers';
 import { AdminsPage } from '../../pages/Admins';
 import { CountriesPage } from '../../pages/Countries';
 import { BrandsPage } from '../../pages/Brands';
+import { EnginesPage } from '../../pages/Engines';
 
 const router = createBrowserRouter([
     {
@@ -57,6 +58,10 @@ const router = createBrowserRouter([
             {
                 path: 'brands',
                 element: <BrandsPage />,
+            },
+            {
+                path: 'engines',
+                element: <EnginesPage />,
             },
         ],
     },

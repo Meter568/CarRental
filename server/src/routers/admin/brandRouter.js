@@ -1,12 +1,13 @@
 const { Router } = require('express');
 
+const BRAND_SCHEMA = require('../../utils/schemas/brandSchema');
+const { paginate, validate } = require('../../middlewares');
 const brandController = require('../../controllers/admin/brandController');
-const { paginate } = require('../../middlewares');
 
 const router = new Router();
 
-router.route('/').post(brandController.createBrand).get(paginate, brandController.getBrands);
+router.route('/').post(validate(BRAND_SCHEMA), brandController.createBrand).get(paginate, brandController.getBrands);
 
-router.route('/:id').put(brandController.updateBrand).delete(brandController.deleteBrand);
+router.route('/:id').put(validate(BRAND_SCHEMA), brandController.updateBrand).delete(brandController.deleteBrand);
 
 module.exports = router;

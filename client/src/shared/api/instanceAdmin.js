@@ -78,3 +78,12 @@ export const createBrand = (body) => httpClientAdmin.post(`/brands`, body);
 export const updateBrand = (id, body) => httpClientAdmin.put(`/brands/${id}`, body);
 
 export const deleteBrand = (id) => httpClientAdmin.delete(`/brands/${id}`);
+
+// Manage engines
+export const getEngines = (params) => httpClientAdmin.get(`/engines?${queryString.stringify(params)}`);
+
+export const createEngine = (body) => httpClientAdmin.post(`/engines`, body);
+
+export const updateEngine = (id, body) => httpClientAdmin.put(`/engines/${id}`, body);
+
+export const deleteEngine = (id) => httpClientAdmin.delete(`/engines/${id}`);

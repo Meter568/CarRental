@@ -1,11 +1,16 @@
 const { Router } = require('express');
 
+const ENGINE_SCHEMA = require('../../utils/schemas/engineSchema');
+const { validate, paginate } = require('../../middlewares');
 const engineController = require('../../controllers/admin/engineController');
 
 const router = new Router();
 
-router.route('/').post(engineController.createEngine).get(engineController.getEngines);
+router
+    .route('/')
+    .post(validate(ENGINE_SCHEMA), engineController.createEngine)
+    .get(paginate, engineController.getEngines);
 
-router.route('/:id').put(engineController.updateEngine).delete(engineController.deleteEngine);
+router.route('/:id').put(validate(ENGINE_SCHEMA), engineController.updateEngine).delete(engineController.deleteEngine);
 
 module.exports = router;

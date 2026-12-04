@@ -182,7 +182,16 @@ function BrandsPage() {
                         />
                     </Box>
                 </Paper>
-                <Box sx={{ flex: 1, width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        width: '100%',
+                        minWidth: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignSelf: 'stretch',
+                    }}
+                >
                     {isFetching ? (
                         <TableContainer
                             component={Paper}
@@ -266,7 +275,7 @@ function BrandsPage() {
                     ) : brands.length === 0 && !error ? (
                         <NotFound
                             heading={'No brands found'}
-                            text={'Create a new brand'}
+                            text={'Try changing the search query or create a new brand.'}
                         />
                     ) : brands.length === 0 ? null : (
                         <TableContainer

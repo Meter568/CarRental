@@ -1,5 +1,5 @@
 const createHttpError = require('http-errors');
-const { Engine, sequelize } = require('../../db/models');
+const { Engine, sequelize, Sequelize } = require('../../db/models');
 
 class EngineController {
     async createEngine(req, res, next) {
@@ -17,11 +17,18 @@ class EngineController {
 
     async getEngines(req, res, next) {
         try {
-            const engines = await Engine.findAll({
+            const { limit, offset } = req.pagination;
+
+            const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+
+            const { count: total, rows: engines } = await Engine.findAndCountAll({
+                where: { title: { [Sequelize.Op.iLike]: `%${title}%` } },
                 raw: true,
                 order: ['id'],
+                limit,
+                offset,
             });
-            res.status(200).send(engines);
+            res.status(200).send({ engines, total });
         } catch (error) {
             next(error);
         }
