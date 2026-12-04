@@ -37,4 +37,8 @@ export {
     createEngine,
     updateEngine,
     deleteEngine,
+    getTransmissions,
+    createTransmission,
+    updateTransmission,
+    deleteTransmission,
 } from './instanceAdmin';

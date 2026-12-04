@@ -1,5 +1,5 @@
 const createHttpError = require('http-errors');
-const { Transmission, sequelize } = require('../../db/models');
+const { Transmission, sequelize, Sequelize } = require('../../db/models');
 
 class TransmissionController {
     async createTransmission(req, res, next) {
@@ -17,11 +17,18 @@ class TransmissionController {
 
     async getTransmissions(req, res, next) {
         try {
-            const transmissions = await Transmission.findAll({
+            const { limit, offset } = req.pagination;
+
+            const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+
+            const { count: total, rows: transmissions } = await Transmission.findAndCountAll({
+                where: { title: { [Sequelize.Op.iLike]: `%${title}%` } },
                 raw: true,
                 order: ['id'],
+                limit,
+                offset,
             });
-            res.status(200).send(transmissions);
+            res.status(200).send({ transmissions, total });
         } catch (error) {
             next(error);
         }

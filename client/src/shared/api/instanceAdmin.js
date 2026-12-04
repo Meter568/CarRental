@@ -87,3 +87,12 @@ export const createEngine = (body) => httpClientAdmin.post(`/engines`, body);
 export const updateEngine = (id, body) => httpClientAdmin.put(`/engines/${id}`, body);
 
 export const deleteEngine = (id) => httpClientAdmin.delete(`/engines/${id}`);
+
+// Manage transmissions
+export const getTransmissions = (params) => httpClientAdmin.get(`/transmissions?${queryString.stringify(params)}`);
+
+export const createTransmission = (body) => httpClientAdmin.post(`/transmissions`, body);
+
+export const updateTransmission = (id, body) => httpClientAdmin.put(`/transmissions/${id}`, body);
+
+export const deleteTransmission = (id) => httpClientAdmin.delete(`/transmissions/${id}`);

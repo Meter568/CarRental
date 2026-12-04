@@ -182,7 +182,7 @@ function EnginesPage() {
                                 </TableHead>
                                 <TableBody>
                                     {[...Array(ENGINES_PER_PAGE)].map((_, rowIndex) => (
-                                        <TableRow key={`country-skeleton-row-${rowIndex}`}>
+                                        <TableRow key={`engine-skeleton-row-${rowIndex}`}>
                                             <TableCell>
                                                 <Skeleton
                                                     variant="text"

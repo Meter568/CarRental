@@ -30,7 +30,7 @@ function CreateEngineForm({ onClose }) {
         } catch (error) {
             toast.error(error.response.data);
         } finally {
-            setIsSubmitting(fasle);
+            setIsSubmitting(false);
         }
     };
 

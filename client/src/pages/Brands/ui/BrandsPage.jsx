@@ -225,7 +225,7 @@ function BrandsPage() {
                                 </TableHead>
                                 <TableBody>
                                     {[...Array(BRANDS_PER_PAGE)].map((_, rowIndex) => (
-                                        <TableRow key={`country-skeleton-row-${rowIndex}`}>
+                                        <TableRow key={`brand-skeleton-row-${rowIndex}`}>
                                             <TableCell>
                                                 <Skeleton
                                                     variant="text"
