@@ -8,4 +8,6 @@ router.route('/').get(carController.getCars);
 
 router.route('/featured').get(carController.getFeaturedCars);
 
+router.route('/:id').get(carController.getCarById);
+
 module.exports = router;

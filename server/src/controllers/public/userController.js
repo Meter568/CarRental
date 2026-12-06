@@ -77,8 +77,8 @@ class UserController {
 
             await t.commit();
 
-            const { id: userId, fullName, email, age, sex, image, role } = updatedUser;
-            return res.status(200).send({ id: userId, fullName, email, age, sex, image, role });
+            const { id: userId, fullName, email, phone, age, sex, image, role } = updatedUser;
+            return res.status(200).send({ id: userId, fullName, email, phone, age, sex, image, role });
         } catch (error) {
             if (!t.finished) await t.rollback();
             next(error);
@@ -93,8 +93,8 @@ class UserController {
                 return next(createHttpError(404, 'User not found!'));
             }
 
-            const { id, fullName, email, age, sex, image, role } = user;
-            return res.status(200).send({ id, fullName, email, age, sex, image, role });
+            const { id, fullName, email, phone, age, sex, image, role } = user;
+            return res.status(200).send({ id, fullName, email, phone, age, sex, image, role });
         } catch (error) {
             next(error);
         }

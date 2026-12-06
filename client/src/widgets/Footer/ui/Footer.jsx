@@ -5,7 +5,7 @@ import XIcon from '@mui/icons-material/X';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 
 const quickLinks = [
     { label: 'Home', to: '/' },
@@ -20,6 +20,7 @@ const contactDetails = [
 ];
 
 function Footer() {
+    const navigate = useNavigate();
     return (
         <Box
             component="footer"
@@ -40,7 +41,7 @@ function Footer() {
                 <Box>
                     <Box
                         component="img"
-                        src="./images/logo.png"
+                        src="/images/logo.png"
                         alt="Logo"
                         sx={{
                             display: 'block',
@@ -48,7 +49,9 @@ function Footer() {
                             height: 70,
                             objectFit: 'contain',
                             mb: 2,
+                            cursor: 'pointer',
                         }}
+                        onClick={() => navigate('/')}
                     />
                     <Typography sx={{ maxWidth: 360, color: 'rgba(245,247,250,0.72)', lineHeight: 1.7 }}>
                         Premium car rental service with a wide selection of luxury and everyday vehicles for all driving

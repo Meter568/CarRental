@@ -2,6 +2,7 @@ export {
     getCars,
     getTypes,
     getFeaturedCars,
+    getCarById,
     loginUser,
     registerUser,
     sendRegistrationCode,
@@ -9,6 +10,7 @@ export {
     getAuthorizedUser,
     logoutUser,
     updateUser,
+    getLocationsForSelect,
 } from './instanceApi';
 
 export {

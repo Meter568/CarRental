@@ -14,6 +14,8 @@ import { EnginesPage } from '../../pages/Engines';
 import { TransmissionsPage } from '../../pages/Transmissions';
 import { TypesPage } from '../../pages/Types';
 import { CarsAdminPage } from '../../pages/CarsAdmin';
+import { CarsPage } from '../../pages/Cars';
+import { CarPage } from '../../pages/Car';
 
 const router = createBrowserRouter([
     {
@@ -26,6 +28,14 @@ const router = createBrowserRouter([
             {
                 path: '/profile',
                 element: <ProfilePage />,
+            },
+            {
+                path: '/cars',
+                element: <CarsPage />,
+            },
+            {
+                path: '/cars/:id',
+                element: <CarPage />,
             },
         ],
     },

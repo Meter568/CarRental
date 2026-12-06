@@ -3,8 +3,10 @@ import GroupIcon from '@mui/icons-material/Group';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import { baseUrlStatic } from '../../../shared/config';
+import { useNavigate } from 'react-router-dom';
 
 function CarCard({ car }) {
+    const navigate = useNavigate();
     return (
         <Box
             sx={{
@@ -16,8 +18,14 @@ function CarCard({ car }) {
                 borderRadius: 3,
                 backgroundColor: 'background.paper',
                 boxShadow: '0 2px 10px rgba(0, 0, 0, 0.06)',
+                transition: 'transform 180ms ease, box-shadow 180ms ease',
+                '&:hover': {
+                    transform: 'translateY(-6px)',
+                    boxShadow: '0 8px 20px rgba(0, 0, 0, 0.14)',
+                },
                 cursor: 'pointer',
             }}
+            onClick={() => navigate(`/cars/${car.id}`)}
         >
             <Box
                 sx={{

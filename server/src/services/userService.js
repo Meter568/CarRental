@@ -129,7 +129,7 @@ class UserService {
             }
 
             const oldImage = foundUser.image;
-            const allowedFields = ['fullName', 'email', 'age', 'sex'];
+            const allowedFields = ['fullName', 'email', 'phone', 'age', 'sex'];
             const updates = Object.fromEntries(
                 allowedFields.filter((field) => Object.hasOwn(body, field)).map((field) => [field, body[field]]),
             );

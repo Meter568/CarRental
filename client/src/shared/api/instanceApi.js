@@ -39,6 +39,8 @@ export const getCars = () => httpClient.get('/cars');
 
 export const getFeaturedCars = () => httpClient.get('/cars/featured');
 
+export const getCarById = (id) => httpClient.get(`/cars/${id}`);
+
 export const getTypes = () => httpClient.get('/types');
 
 export const loginUser = (data) => httpClient.post('/users/login', data);
@@ -54,3 +56,5 @@ export const getAuthorizedUser = () => httpClient.get('/users/me');
 export const logoutUser = () => httpClient.post('/users/logout');
 
 export const updateUser = (body) => httpClient.put('/users/update', body);
+
+export const getLocationsForSelect = () => httpClient.get('/locations/select');

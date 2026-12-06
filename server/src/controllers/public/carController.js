@@ -117,6 +117,72 @@ class CarController {
             next(error);
         }
     }
+
+    async getCarById(req, res, next) {
+        try {
+            const { id } = req.params;
+            const foundCar = await Car.findByPk(id, {
+                attributes: {
+                    exclude: [
+                        'brandId',
+                        'typeId',
+                        'engineId',
+                        'transmissionId',
+                        'vin',
+                        'licensePlate',
+                        'createdAt',
+                        'updatedAt',
+                    ],
+                },
+                include: [
+                    {
+                        model: Brand,
+                        attributes: ['title'],
+                        required: true,
+                    },
+                    {
+                        model: Type,
+                        attributes: ['title'],
+                        required: true,
+                    },
+                    {
+                        model: Engine,
+                        attributes: ['title'],
+                        required: true,
+                    },
+                    {
+                        model: Transmission,
+                        attributes: ['title'],
+                        required: true,
+                    },
+                ],
+            });
+
+            if (!foundCar) {
+                return next(404, 'Not found car');
+            }
+
+            const {
+                Brand: brandCar,
+                Type: typeCar,
+                Engine: engineCar,
+                Transmission: transmissionCar,
+                ...carData
+            } = foundCar.toJSON();
+
+            const car = {
+                ...carData,
+                brand: brandCar?.title ?? null,
+                type: typeCar?.title ?? null,
+                engine: engineCar?.title ?? null,
+                transmission: transmissionCar?.title ?? null,
+            };
+
+            res.status(200).send(car);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 module.exports = new CarController();

@@ -7,6 +7,9 @@ const initialState = {
     cars: [],
     isFetching: false,
     error: null,
+    car: {},
+    isFetchingCar: false,
+    errorCar: null,
 };
 
 export const getCarsThunk = createAsyncThunk(`${CAR_SLICE_NAME}/getCars`, async (payload, { rejectWithValue }) => {
@@ -30,6 +33,18 @@ export const getFeaturedCarsThunk = createAsyncThunk(
     },
 );
 
+export const getCarByIdThunk = createAsyncThunk(
+    `${CAR_SLICE_NAME}/getCarById`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.getCarById(payload);
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response.data);
+        }
+    },
+);
+
 const setFetching = (state) => {
     state.isFetching = true;
     state.error = null;
@@ -44,20 +59,32 @@ const carSlice = createSlice({
     name: CAR_SLICE_NAME,
     initialState,
     extraReducers: (builder) => {
-        // get
         builder.addCase(getCarsThunk.pending, setFetching);
         builder.addCase(getCarsThunk.fulfilled, (state, { payload }) => {
             state.cars = payload;
             state.isFetching = false;
         });
         builder.addCase(getCarsThunk.rejected, setError);
-        // get featured
+
         builder.addCase(getFeaturedCarsThunk.pending, setFetching);
         builder.addCase(getFeaturedCarsThunk.fulfilled, (state, { payload }) => {
             state.cars = payload;
             state.isFetching = false;
         });
         builder.addCase(getFeaturedCarsThunk.rejected, setError);
+
+        builder.addCase(getCarByIdThunk.pending, (state) => {
+            state.isFetchingCar = true;
+            state.errorCar = null;
+        });
+        builder.addCase(getCarByIdThunk.fulfilled, (state, { payload }) => {
+            state.car = payload;
+            state.isFetchingCar = false;
+        });
+        builder.addCase(getCarByIdThunk.rejected, (state, { payload }) => {
+            state.errorCar = payload.message;
+            state.isFetchingCar = false;
+        });
     },
 });
 

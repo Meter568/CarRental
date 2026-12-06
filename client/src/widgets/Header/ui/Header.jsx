@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
     AppBar,
     Box,
     Button,
+    Dialog,
     IconButton,
     InputAdornment,
     Link as MuiLink,
@@ -14,8 +17,8 @@ import {
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { useDispatch, useSelector } from 'react-redux';
-import { useState } from 'react';
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
+import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 
 import { baseUrlStatic } from '../../../shared/config';
 import { logoutUserThunk } from '../../../entities/user';
@@ -32,6 +35,8 @@ function Header() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [userMenuAnchor, setUserMenuAnchor] = useState(null);
+
+    const [isOpenMenu, setIsOpenMenu] = useState(false);
 
     const { data, isAuthenticated, isFetching } = useSelector((state) => state.userData);
 
@@ -70,7 +75,7 @@ function Header() {
             >
                 <Box
                     component="img"
-                    src="./images/logo.png"
+                    src="/images/logo.png"
                     alt="Logo"
                     sx={{
                         width: { xs: 56, sm: 70 },
@@ -78,21 +83,24 @@ function Header() {
                         objectFit: 'contain',
                         flexShrink: 0,
                         mr: 'auto',
+                        cursor: 'pointer',
                     }}
+                    onClick={() => navigate('/')}
                 />
                 <Box
                     sx={{
                         display: 'flex',
-                        width: { xs: '100%', sm: 'auto' },
+                        width: 'auto',
                         flexDirection: 'row',
                         alignItems: 'center',
-                        justifyContent: { xs: 'space-between', sm: 'initial' },
+                        justifyContent: 'flex-end',
                         gap: { xs: '8px', sm: '20px' },
+                        flexShrink: 0,
                     }}
                 >
                     <Box
                         sx={{
-                            display: 'flex',
+                            display: { xs: 'none', sm: 'flex' },
                             flexDirection: 'row',
                             gap: { xs: '8px', sm: '14px' },
                             alignItems: 'center',
@@ -126,6 +134,7 @@ function Header() {
                         variant="outlined"
                         size="small"
                         sx={{
+                            display: { xs: 'none', sm: 'block' },
                             width: { xs: 132, sm: 180, md: 220 },
                             '& .MuiInputLabel-root': { color: 'rgba(245,247,250,0.65)' },
                             '& .MuiInputLabel-root.Mui-focused': { color: '#35ad55' },
@@ -230,7 +239,81 @@ function Header() {
                         </Button>
                     )}
                 </Box>
+                <IconButton
+                    aria-label="Open navigation menu"
+                    aria-haspopup="dialog"
+                    onClick={() => setIsOpenMenu(true)}
+                    sx={{
+                        display: { xs: 'inline-flex', sm: 'none' },
+                        color: 'inherit',
+                        p: 1,
+                    }}
+                >
+                    <MenuOutlinedIcon />
+                </IconButton>
             </Toolbar>
+            <Dialog
+                fullScreen
+                open={isOpenMenu}
+                onClose={() => setIsOpenMenu(false)}
+                aria-label="Mobile navigation"
+                slotProps={{
+                    paper: {
+                        sx: {
+                            bgcolor: '#081627',
+                            color: '#f5f7fa',
+                        },
+                    },
+                }}
+            >
+                <Box
+                    sx={{
+                        minHeight: '100dvh',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        px: 3,
+                        py: 2,
+                    }}
+                >
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <IconButton
+                            aria-label="Close navigation menu"
+                            onClick={() => setIsOpenMenu(false)}
+                            sx={{ color: 'inherit' }}
+                        >
+                            <CloseOutlinedIcon />
+                        </IconButton>
+                    </Box>
+                    <Box
+                        component="nav"
+                        aria-label="Main navigation"
+                        sx={{
+                            flex: 1,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 4,
+                        }}
+                    >
+                        {[
+                            { label: 'Home', to: '/' },
+                            { label: 'Cars', to: '/cars' },
+                            { label: 'About Us', to: '/about' },
+                        ].map((item) => (
+                            <MuiLink
+                                key={item.to}
+                                component={RouterLink}
+                                to={item.to}
+                                onClick={() => setIsOpenMenu(false)}
+                                sx={{ ...navLinkSx, fontSize: 28 }}
+                            >
+                                {item.label}
+                            </MuiLink>
+                        ))}
+                    </Box>
+                </Box>
+            </Dialog>
         </AppBar>
     );
 }

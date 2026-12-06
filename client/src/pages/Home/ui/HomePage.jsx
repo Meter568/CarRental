@@ -139,6 +139,12 @@ export function HomePage() {
                                     p: '15px',
                                     display: 'flex',
                                     flexDirection: 'column',
+                                    transition: 'transform 180ms ease, box-shadow 180ms ease',
+                                    '&:hover': {
+                                        transform: 'translateY(-6px)',
+                                        boxShadow: '0 8px 20px rgba(0, 0, 0, 0.14)',
+                                    },
+                                    cursor: 'pointer',
                                 }}
                             >
                                 <Typography

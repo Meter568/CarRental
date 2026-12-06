@@ -56,7 +56,7 @@ function ProfileForm() {
         }
 
         const formData = new FormData();
-        ['fullName', 'email', 'age', 'sex'].forEach((field) => {
+        ['fullName', 'email', 'phone', 'age', 'sex'].forEach((field) => {
             formData.append(field, values[field]);
         });
 
@@ -205,6 +205,19 @@ function ProfileForm() {
                                     onBlur={handleBlur}
                                     error={Boolean(touched.email && errors.email)}
                                     helperText={touched.email && errors.email ? errors.email : ' '}
+                                />
+                            </Box>
+                            <Box>
+                                <TextField
+                                    fullWidth
+                                    label="Phone"
+                                    type="phone"
+                                    name="phone"
+                                    value={values.phone}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    error={Boolean(touched.phone && errors.phone)}
+                                    helperText={touched.phone && errors.phone ? errors.phone : ' '}
                                 />
                             </Box>
                             <Box>

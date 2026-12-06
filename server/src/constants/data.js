@@ -362,4 +362,34 @@ module.exports = {
             updated_at: new Date(),
         },
     ],
+    locations: [
+        {
+            city: 'Zaporizhzhia',
+            street: 'Sobornyi Avenue',
+            building_number: 151,
+            created_at: new Date(),
+            updated_at: new Date(),
+        },
+        {
+            city: 'Dnipro',
+            street: 'Dmytra Yavornytskoho Avenue',
+            building_number: 35,
+            created_at: new Date(),
+            updated_at: new Date(),
+        },
+        {
+            city: 'Kiev',
+            street: 'Khreshchatyk Street',
+            building_number: 22,
+            created_at: new Date(),
+            updated_at: new Date(),
+        },
+        {
+            city: 'Lviv',
+            street: 'Svobody Avenue',
+            building_number: 15,
+            created_at: new Date(),
+            updated_at: new Date(),
+        },
+    ],
 };
