@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import * as API from '../../../shared/api';
 
-const TYPEADMIN_SLICE_NAME = 'typeAdmin';
+const TYPE_ADMIN_SLICE_NAME = 'typeAdmin';
 
 const initialState = {
     types: [],
@@ -9,10 +9,13 @@ const initialState = {
     isFetching: false,
     error: null,
     title: '',
+    typesForSelect: [],
+    isFetchingSelect: false,
+    selectError: null,
 };
 
 export const getTypesAdminThunk = createAsyncThunk(
-    `${TYPEADMIN_SLICE_NAME}/getTypesAdmin`,
+    `${TYPE_ADMIN_SLICE_NAME}/getTypesAdmin`,
     async ({ page, result, title }, { rejectWithValue }) => {
         try {
             const params = { page, result, title: title.trim() };
@@ -24,8 +27,20 @@ export const getTypesAdminThunk = createAsyncThunk(
     },
 );
 
+export const getTypesForSelectThunk = createAsyncThunk(
+    `${TYPE_ADMIN_SLICE_NAME}/getTypesForSelect`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.getTypesForSelect();
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response.data);
+        }
+    },
+);
+
 export const updateTypeThunk = createAsyncThunk(
-    `${TYPEADMIN_SLICE_NAME}/updateTypeAdmin`,
+    `${TYPE_ADMIN_SLICE_NAME}/updateTypeAdmin`,
     async ({ id, formData }, { rejectWithValue }) => {
         try {
             const { data } = await API.updateType(id, formData);
@@ -47,7 +62,7 @@ const setError = (state, { payload }) => {
 };
 
 const typeAdminSlice = createSlice({
-    name: TYPEADMIN_SLICE_NAME,
+    name: TYPE_ADMIN_SLICE_NAME,
     initialState,
     reducers: {
         setTypeTitle(state, { payload }) {
@@ -62,6 +77,19 @@ const typeAdminSlice = createSlice({
             state.total = payload.total;
         });
         builder.addCase(getTypesAdminThunk.rejected, setError);
+
+        builder.addCase(getTypesForSelectThunk.pending, (state) => {
+            state.isFetchingSelect = true;
+            state.selectError = null;
+        });
+        builder.addCase(getTypesForSelectThunk.fulfilled, (state, { payload }) => {
+            state.typesForSelect = payload;
+            state.isFetchingSelect = false;
+        });
+        builder.addCase(getTypesForSelectThunk.rejected, (state, { payload }) => {
+            state.selectError = payload;
+            state.isFetchingSelect = false;
+        });
 
         builder.addCase(updateTypeThunk.pending, setFetching);
         builder.addCase(updateTypeThunk.fulfilled, (state, { payload }) => {

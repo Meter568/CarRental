@@ -14,3 +14,10 @@ server/public/images/types/*
 !server/public/images/users/pickup.png
 !server/public/images/users/sedan.png
 !server/public/images/users/suv.png
+
+server/public/images/cars/*
+!server/public/images/cars/audi_s8.png
+!server/public/images/cars/bmw_120d.png
+!server/public/images/cars/ford_f-150_lightning.png
+!server/public/images/cars/nissan_qashqai.png
+!server/public/images/cars/volkswagen_golf_gti.png

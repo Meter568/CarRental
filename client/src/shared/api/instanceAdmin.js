@@ -73,6 +73,8 @@ export const deleteCountry = (id) => httpClientAdmin.delete(`/countries/${id}`);
 //Manage brands
 export const getBrands = (params) => httpClientAdmin.get(`/brands?${queryString.stringify(params)}`);
 
+export const getBrandsForSelect = () => httpClientAdmin.get(`/brands/select`);
+
 export const createBrand = (body) => httpClientAdmin.post(`/brands`, body);
 
 export const updateBrand = (id, body) => httpClientAdmin.put(`/brands/${id}`, body);
@@ -81,6 +83,8 @@ export const deleteBrand = (id) => httpClientAdmin.delete(`/brands/${id}`);
 
 // Manage engines
 export const getEngines = (params) => httpClientAdmin.get(`/engines?${queryString.stringify(params)}`);
+
+export const getEnginesForSelect = () => httpClientAdmin.get(`/engines/select`);
 
 export const createEngine = (body) => httpClientAdmin.post(`/engines`, body);
 
@@ -91,6 +95,8 @@ export const deleteEngine = (id) => httpClientAdmin.delete(`/engines/${id}`);
 // Manage transmissions
 export const getTransmissions = (params) => httpClientAdmin.get(`/transmissions?${queryString.stringify(params)}`);
 
+export const getTransmissionsForSelect = () => httpClientAdmin.get(`/transmissions/select`);
+
 export const createTransmission = (body) => httpClientAdmin.post(`/transmissions`, body);
 
 export const updateTransmission = (id, body) => httpClientAdmin.put(`/transmissions/${id}`, body);
@@ -100,8 +106,19 @@ export const deleteTransmission = (id) => httpClientAdmin.delete(`/transmissions
 // Manage types
 export const getTypesForAdmin = (params) => httpClientAdmin.get(`/types?${queryString.stringify(params)}`);
 
+export const getTypesForSelect = () => httpClientAdmin.get(`/types/select`);
+
 export const createType = (body) => httpClientAdmin.post(`/types`, body);
 
 export const updateType = (id, body) => httpClientAdmin.put(`/types/${id}`, body);
 
 export const deleteType = (id) => httpClientAdmin.delete(`/types/${id}`);
+
+// Manage cars
+export const getCarsForAdmin = (params) => httpClientAdmin.get(`/cars?${queryString.stringify(params)}`);
+
+export const createCar = (body) => httpClientAdmin.post(`/cars`, body);
+
+export const updateCar = (id, body) => httpClientAdmin.put(`/cars/${id}`, body);
+
+export const deleteCar = (id) => httpClientAdmin.delete(`/cars/${id}`);

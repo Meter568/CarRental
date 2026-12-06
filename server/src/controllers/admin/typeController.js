@@ -41,10 +41,23 @@ class TypeController {
         }
     }
 
+    async getTypesForSelect(req, res, next) {
+        try {
+            const types = await Type.findAll({ attributes: ['id', 'title'] });
+            res.status(200).send(types);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async updateType(req, res, next) {
         const t = await sequelize.transaction();
         try {
-            const { file, body, params: { id } } = req;
+            const {
+                file,
+                body,
+                params: { id },
+            } = req;
             const filename = file?.filename;
 
             const typeById = await Type.findByPk(id, { transaction: t });

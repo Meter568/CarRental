@@ -10,6 +10,9 @@ const initialState = {
     error: null,
     title: '',
     country: '',
+    brandsForSelect: [],
+    isFetchingSelect: false,
+    selectError: null,
 };
 
 export const getBrandsThunk = createAsyncThunk(
@@ -18,6 +21,18 @@ export const getBrandsThunk = createAsyncThunk(
         try {
             const params = { page, result, title: title.trim(), country: country.trim() };
             const { data } = await API.getBrands(params);
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response.data);
+        }
+    },
+);
+
+export const getBrandsForSelectThunk = createAsyncThunk(
+    `${BRAND_SLICE_NAME}/getBrandsForSelect`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.getBrandsForSelect();
             return data;
         } catch (error) {
             return rejectWithValue(error.response.data);
@@ -66,6 +81,19 @@ const brandSlice = createSlice({
             state.total = payload.total;
         });
         builder.addCase(getBrandsThunk.rejected, setError);
+
+        builder.addCase(getBrandsForSelectThunk.pending, (state) => {
+            state.isFetchingSelect = true;
+            state.selectError = null;
+        });
+        builder.addCase(getBrandsForSelectThunk.fulfilled, (state, { payload }) => {
+            state.brandsForSelect = payload;
+            state.isFetchingSelect = false;
+        });
+        builder.addCase(getBrandsForSelectThunk.rejected, (state, { payload }) => {
+            state.selectError = payload;
+            state.isFetchingSelect = false;
+        });
 
         builder.addCase(updateBrandThunk.pending, setFetching);
         builder.addCase(updateBrandThunk.fulfilled, (state, { payload }) => {

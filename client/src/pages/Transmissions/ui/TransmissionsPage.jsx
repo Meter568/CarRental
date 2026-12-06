@@ -236,7 +236,7 @@ function TransmissionsPage() {
                         >
                             <Table
                                 sx={{ minWidth: 720 }}
-                                aria-label="Countries"
+                                aria-label="Transmissions"
                             >
                                 <TableHead>
                                     <TableRow

@@ -54,6 +54,15 @@ class BrandController {
         }
     }
 
+    async getBrandsForSelect(req, res, next) {
+        try {
+            const brands = await Brand.findAll({ attributes: ['id', 'title'] });
+            res.status(200).send(brands);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async updateBrand(req, res, next) {
         const t = await sequelize.transaction();
         try {

@@ -13,4 +13,6 @@ router
 
 router.route('/:id').put(validate(ENGINE_SCHEMA), engineController.updateEngine).delete(engineController.deleteEngine);
 
+router.route('/select').get(engineController.getEnginesForSelect);
+
 module.exports = router;

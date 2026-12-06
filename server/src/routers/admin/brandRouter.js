@@ -10,4 +10,6 @@ router.route('/').post(validate(BRAND_SCHEMA), brandController.createBrand).get(
 
 router.route('/:id').put(validate(BRAND_SCHEMA), brandController.updateBrand).delete(brandController.deleteBrand);
 
+router.route('/select').get(brandController.getBrandsForSelect);
+
 module.exports = router;

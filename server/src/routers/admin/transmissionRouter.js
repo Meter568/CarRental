@@ -16,4 +16,6 @@ router
     .put(validate(TRANSMISSION_SCHEMA), transmissionController.updateTransmission)
     .delete(transmissionController.deleteTransmission);
 
+router.route('/select').get(transmissionController.getTransmissionsForSelect);
+
 module.exports = router;

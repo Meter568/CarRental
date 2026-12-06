@@ -9,6 +9,9 @@ const initialState = {
     isFetching: false,
     error: null,
     title: '',
+    enginesForSelect: [],
+    isFetchingSelect: false,
+    selectError: null,
 };
 
 export const getEnginesThunk = createAsyncThunk(
@@ -17,6 +20,18 @@ export const getEnginesThunk = createAsyncThunk(
         try {
             const params = { page, result, title: title.trim() };
             const { data } = await API.getEngines(params);
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response.data);
+        }
+    },
+);
+
+export const getEnginesForSelectThunk = createAsyncThunk(
+    `${ENGINE_SLICE_NAME}/getEnginesForSelect`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.getEnginesForSelect();
             return data;
         } catch (error) {
             return rejectWithValue(error.response.data);
@@ -62,6 +77,19 @@ const engineSlice = createSlice({
             state.total = payload.total;
         });
         builder.addCase(getEnginesThunk.rejected, setError);
+
+        builder.addCase(getEnginesForSelectThunk.pending, (state) => {
+            state.isFetchingSelect = true;
+            state.selectError = null;
+        });
+        builder.addCase(getEnginesForSelectThunk.fulfilled, (state, { payload }) => {
+            state.enginesForSelect = payload;
+            state.isFetchingSelect = false;
+        });
+        builder.addCase(getEnginesForSelectThunk.rejected, (state, { payload }) => {
+            state.selectError = payload;
+            state.isFetchingSelect = false;
+        });
 
         builder.addCase(updateEngineThunk.pending, setFetching);
         builder.addCase(updateEngineThunk.fulfilled, (state, { payload }) => {

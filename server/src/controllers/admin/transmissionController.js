@@ -34,6 +34,15 @@ class TransmissionController {
         }
     }
 
+    async getTransmissionsForSelect(req, res, next) {
+        try {
+            const transmissions = await Transmission.findAll({ attributes: ['id', 'title'] });
+            res.status(200).send(transmissions);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async updateTransmission(req, res, next) {
         const t = await sequelize.transaction();
         try {

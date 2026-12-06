@@ -34,6 +34,15 @@ class EngineController {
         }
     }
 
+    async getEnginesForSelect(req, res, next) {
+        try {
+            const engines = await Engine.findAll({ attributes: ['id', 'title'] });
+            res.status(200).send(engines);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async updateEngine(req, res, next) {
         const t = await sequelize.transaction();
         try {

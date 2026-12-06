@@ -21,4 +21,6 @@ router
     .put(uploadTypeImages.single('image'), validate(TYPE_SCHEMA), typeController.updateType)
     .delete(typeController.deleteType);
 
+router.route('/select').get(typeController.getTypesForSelect);
+
 module.exports = router;

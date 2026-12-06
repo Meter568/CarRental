@@ -9,6 +9,9 @@ const initialState = {
     isFetching: false,
     error: null,
     title: '',
+    transmissionsForSelect: [],
+    isFetchingSelect: false,
+    selectError: null,
 };
 
 export const getTransmissionsThunk = createAsyncThunk(
@@ -17,6 +20,18 @@ export const getTransmissionsThunk = createAsyncThunk(
         try {
             const params = { page, result, title: title.trim() };
             const { data } = await API.getTransmissions(params);
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.response.data);
+        }
+    },
+);
+
+export const getTransmissionsForSelectThunk = createAsyncThunk(
+    `${TRANSMISSION_SLICE_NAME}/getTransmissionsForSelect`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.getTransmissionsForSelect();
             return data;
         } catch (error) {
             return rejectWithValue(error.response.data);
@@ -62,6 +77,19 @@ const transmissionSlice = createSlice({
             state.total = payload.total;
         });
         builder.addCase(getTransmissionsThunk.rejected, setError);
+
+        builder.addCase(getTransmissionsForSelectThunk.pending, (state) => {
+            state.isFetchingSelect = true;
+            state.selectError = null;
+        });
+        builder.addCase(getTransmissionsForSelectThunk.fulfilled, (state, { payload }) => {
+            state.transmissionsForSelect = payload;
+            state.isFetchingSelect = false;
+        });
+        builder.addCase(getTransmissionsForSelectThunk.rejected, (state, { payload }) => {
+            state.selectError = payload;
+            state.isFetchingSelect = false;
+        });
 
         builder.addCase(updateTransmissionThunk.pending, setFetching);
         builder.addCase(updateTransmissionThunk.fulfilled, (state, { payload }) => {

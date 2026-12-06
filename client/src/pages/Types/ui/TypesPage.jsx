@@ -238,7 +238,7 @@ function TypesPage() {
                         >
                             <Table
                                 sx={{ minWidth: 720 }}
-                                aria-label="Countries"
+                                aria-label="Types"
                             >
                                 <TableHead>
                                     <TableRow
