@@ -1,5 +1,6 @@
 export {
     getCars,
+    getCarFilterOptions,
     getTypes,
     getFeaturedCars,
     getCarById,

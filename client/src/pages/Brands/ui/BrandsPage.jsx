@@ -74,7 +74,7 @@ function BrandsPage() {
         }, 300);
 
         return () => clearTimeout(timerId);
-    }, [dispatch, page, title, country]);
+    }, [page, title, country]);
 
     const pageCount = Math.max(1, Math.ceil(total / BRANDS_PER_PAGE));
 

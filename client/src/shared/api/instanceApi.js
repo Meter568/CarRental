@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { baseUrl } from '../config';
+import queryString from 'query-string';
 
 const httpClient = axios.create({
     baseURL: baseUrl,
@@ -35,7 +36,9 @@ httpClient.interceptors.response.use(
     },
 );
 
-export const getCars = () => httpClient.get('/cars');
+export const getCars = (params) => httpClient.get(`/cars?${queryString.stringify(params)}`);
+
+export const getCarFilterOptions = () => httpClient.get('/cars/filter-options');
 
 export const getFeaturedCars = () => httpClient.get('/cars/featured');
 

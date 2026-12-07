@@ -11,7 +11,7 @@ export const carSchema = yup.object({
     model: yup
         .string()
         .trim()
-        .min(3, 'Model must be at least 3 characters long.')
+        .min(2, 'Model must be at least 2 characters long.')
         .max(52, 'Model cannot exceed 52 characters.')
         .required('Model is required.'),
     typeId: yup

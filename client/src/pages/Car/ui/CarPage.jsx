@@ -1,14 +1,16 @@
-import { Box, Button, Link, Stack, Typography } from '@mui/material';
-import KeyboardBackspaceOutlinedIcon from '@mui/icons-material/KeyboardBackspaceOutlined';
-import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
-import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
-import { Link as RouterLink, useParams } from 'react-router-dom';
-import { baseUrlStatic } from '../../../shared/config';
-import { useDispatch, useSelector } from 'react-redux';
 import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+import { Alert, Box, Button, Link, Stack, Typography } from '@mui/material';
+import KeyboardBackspaceOutlinedIcon from '@mui/icons-material/KeyboardBackspaceOutlined';
+import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
+
+import { baseUrlStatic } from '../../../shared/config';
 import { getCarByIdThunk } from '../../../entities/cars';
 import { CustomEngineIcon, CustomTransmissionIcon, CustomTypeIcon } from '../../../shared/ui/icons';
 import { RentalCarForm } from '../../../features/rental-car';
+import SkeletonLoading from './SkeletonLoading';
+import PleaseSignIn from './PleaseSignIn';
 
 function CarPage() {
     const { id } = useParams();
@@ -18,7 +20,7 @@ function CarPage() {
 
     useEffect(() => {
         dispatch(getCarByIdThunk(id));
-    }, [dispatch]);
+    }, [dispatch, id]);
 
     const cards = [
         { id: 1, title: `${car.seats} Seats`, icon: <PeopleOutlinedIcon sx={{ width: 30, height: 30 }} /> },
@@ -28,11 +30,36 @@ function CarPage() {
     ];
 
     if (isFetchingCar) {
-        return <span>Loading</span>;
+        return <SkeletonLoading />;
     }
 
     if (errorCar) {
-        return <span>{errorCar}</span>;
+        return (
+            <Box
+                sx={{
+                    width: '100%',
+                    maxWidth: 1200,
+                    mx: 'auto',
+                    mt: { xs: '76px', sm: '90px' },
+                    py: { xs: 4, md: 7 },
+                }}
+            >
+                <Alert
+                    severity="error"
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            onClick={() => dispatch(getCarByIdThunk(id))}
+                        >
+                            Retry
+                        </Button>
+                    }
+                >
+                    {errorCar || 'Failed to load car.'}
+                </Alert>
+            </Box>
+        );
     }
 
     return (
@@ -68,6 +95,7 @@ function CarPage() {
                             width: '100%',
                             aspectRatio: '16 / 9',
                             objectFit: 'cover',
+                            borderRadius: 4,
                         }}
                     />
                     <Box sx={{ my: 2 }}>
@@ -113,6 +141,11 @@ function CarPage() {
                                     borderColor: 'divider',
                                     borderRadius: 1,
                                     py: 2,
+                                    transition: 'transform 180ms ease, box-shadow 180ms ease',
+                                    '&:hover': {
+                                        transform: 'translateY(-3px)',
+                                        boxShadow: '0 4px 10px rgba(0, 0, 0, 0.14)',
+                                    },
                                 }}
                             >
                                 {c.icon}
@@ -141,59 +174,7 @@ function CarPage() {
                         </Typography>
                     </Stack>
                 </Box>
-                {isAuthenticated ? (
-                    <RentalCarForm car={car} />
-                ) : (
-                    <Box
-                        sx={{
-                            width: { xs: '100%', md: 300 },
-                            flexShrink: 0,
-                            alignSelf: { xs: 'stretch', md: 'flex-start' },
-                            mt: { md: 1 },
-                            p: 3,
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            borderRadius: 1,
-                            bgcolor: '#f5f7fa',
-                        }}
-                    >
-                        <Typography
-                            variant="overline"
-                            color="success.dark"
-                        >
-                            Ready to book?
-                        </Typography>
-                        <Typography
-                            variant="h6"
-                            component="h2"
-                            sx={{ mt: 0.5, mb: 1 }}
-                        >
-                            Rent this car
-                        </Typography>
-                        <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{ mb: 2.5 }}
-                        >
-                            Sign in to continue with your rental.
-                        </Typography>
-                        <Button
-                            component={RouterLink}
-                            to="/signin"
-                            variant="contained"
-                            endIcon={<LoginOutlinedIcon />}
-                            fullWidth
-                            sx={{
-                                bgcolor: '#35ad55',
-                                color: '#081627',
-                                fontWeight: 700,
-                                '&:hover': { bgcolor: '#2d984a' },
-                            }}
-                        >
-                            Sign in
-                        </Button>
-                    </Box>
-                )}
+                {isAuthenticated ? <RentalCarForm car={car} /> : <PleaseSignIn />}
             </Stack>
         </Box>
     );

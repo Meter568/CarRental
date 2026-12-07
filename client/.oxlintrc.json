@@ -1,0 +1,26 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["react", "oxc", "import"],
+    "rules": {
+        "react/rules-of-hooks": "error",
+        "react/only-export-components": ["warn", { "allowConstantExport": true }],
+        "react/jsx-key": "error",
+        "react/no-array-index-key": "warn",
+        "react/self-closing-comp": "warn",
+        "react/jsx-no-useless-fragment": "warn",
+        "react/jsx-no-duplicate-props": "error",
+        "react/no-unknown-property": "error",
+        "react/jsx-boolean-value": ["warn", "never"],
+
+        "no-unused-vars": "warn",
+        "eqeqeq": "error",
+        "no-var": "error",
+        "object-shorthand": "warn",
+        "no-unreachable": "error",
+
+        "import/no-cycle": "error",
+        "import/no-duplicates": "error",
+        "import/first": "error",
+        "import/newline-after-import": "warn"
+    }
+}

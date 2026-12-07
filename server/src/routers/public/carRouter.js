@@ -2,9 +2,13 @@ const { Router } = require('express');
 
 const carController = require('../../controllers/public/carController');
 
+const { paginate } = require('../../middlewares');
+
 const router = new Router();
 
-router.route('/').get(carController.getCars);
+router.route('/').get(paginate, carController.getCars);
+
+router.route('/filter-options').get(carController.getFilterOptions);
 
 router.route('/featured').get(carController.getFeaturedCars);
 

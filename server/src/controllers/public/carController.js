@@ -1,9 +1,27 @@
-const { Car, Brand, Type, Engine, Transmission } = require('../../db/models');
+const { Car, Brand, Type, Engine, Transmission, Sequelize } = require('../../db/models');
 
 class CarController {
     async getCars(req, res, next) {
         try {
-            const cars = await Car.findAll({
+            const { limit, offset } = req.pagination;
+            const { model } = req.query;
+            const where = {};
+
+            if (model?.trim()) {
+                where.model = { [Sequelize.Op.iLike]: `%${model.trim()}%` };
+            }
+
+            ['year', 'seats', 'brandId', 'typeId', 'engineId', 'transmissionId'].forEach((field) => {
+                const value = req.query[field];
+                const parsedValue = Number(value);
+
+                if (value !== undefined && value !== '' && Number.isInteger(parsedValue)) {
+                    where[field] = parsedValue;
+                }
+            });
+
+            const { count: total, rows: data } = await Car.findAndCountAll({
+                where,
                 order: ['id'],
                 attributes: {
                     exclude: [
@@ -39,9 +57,11 @@ class CarController {
                         required: true,
                     },
                 ],
+                limit,
+                offset,
             });
 
-            const data = cars.map((car) => {
+            const cars = data.map((car) => {
                 const { Brand, Type, Engine, Transmission, ...carData } = car.toJSON();
 
                 return {
@@ -53,7 +73,22 @@ class CarController {
                 };
             });
 
-            res.status(200).send(data);
+            res.status(200).send({ cars, total });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async getFilterOptions(req, res, next) {
+        try {
+            const [brands, types, engines, transmissions] = await Promise.all([
+                Brand.findAll({ attributes: ['id', 'title'], order: [['title', 'ASC']] }),
+                Type.findAll({ attributes: ['id', 'title'], order: [['title', 'ASC']] }),
+                Engine.findAll({ attributes: ['id', 'title'], order: [['title', 'ASC']] }),
+                Transmission.findAll({ attributes: ['id', 'title'], order: [['title', 'ASC']] }),
+            ]);
+
+            res.status(200).send({ brands, types, engines, transmissions });
         } catch (error) {
             next(error);
         }
