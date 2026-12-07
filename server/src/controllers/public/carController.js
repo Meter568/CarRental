@@ -1,4 +1,4 @@
-const { Car, Brand, Type, Engine, Transmission, Sequelize } = require('../../db/models');
+const { Car, Brand, Type, Engine, Transmission, Rental, Sequelize } = require('../../db/models');
 
 class CarController {
     async getCars(req, res, next) {
@@ -205,12 +205,31 @@ class CarController {
                 ...carData
             } = foundCar.toJSON();
 
+            const activeRental = await Rental.findOne({
+                where: {
+                    carId: foundCar.id,
+                    status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
+                    returnDate: { [Sequelize.Op.gte]: new Date() },
+                },
+                order: [['returnDate', 'DESC']],
+                attributes: ['returnDate'],
+            });
+
+            let rentedUntil = null;
+
+            if (activeRental) {
+                const nextAvailableDate = new Date(activeRental.returnDate);
+                nextAvailableDate.setUTCDate(nextAvailableDate.getUTCDate() + 1);
+                rentedUntil = nextAvailableDate.toISOString().slice(0, 10);
+            }
+
             const car = {
                 ...carData,
                 brand: brandCar?.title ?? null,
                 type: typeCar?.title ?? null,
                 engine: engineCar?.title ?? null,
                 transmission: transmissionCar?.title ?? null,
+                rentedUntil,
             };
 
             res.status(200).send(car);

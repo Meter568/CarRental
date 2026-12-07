@@ -11,6 +11,7 @@ import { CustomEngineIcon, CustomTransmissionIcon, CustomTypeIcon } from '../../
 import { RentalCarForm } from '../../../features/rental-car';
 import SkeletonLoading from './SkeletonLoading';
 import PleaseSignIn from './PleaseSignIn';
+import Rentaled from './Rentaled';
 
 function CarPage() {
     const { id } = useParams();
@@ -174,7 +175,13 @@ function CarPage() {
                         </Typography>
                     </Stack>
                 </Box>
-                {isAuthenticated ? <RentalCarForm car={car} /> : <PleaseSignIn />}
+                {!isAuthenticated ? (
+                    <PleaseSignIn />
+                ) : car.rentedUntil ? (
+                    <Rentaled rentedUntil={car.rentedUntil} />
+                ) : (
+                    <RentalCarForm car={car} />
+                )}
             </Stack>
         </Box>
     );

@@ -84,7 +84,7 @@ function CarsPage() {
                         Find your next drive
                     </Typography>
                     <Typography
-                        component="h1"
+                        component="h3"
                         variant="h3"
                         sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 700 }}
                     >

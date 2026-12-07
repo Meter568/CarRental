@@ -12,7 +12,7 @@ function ProfilePage() {
         if (!accessToken) {
             navigate('/');
         }
-    }, [accessToken]);
+    }, [accessToken, navigate]);
 
     return (
         <Box

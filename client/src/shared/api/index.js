@@ -12,6 +12,8 @@ export {
     logoutUser,
     updateUser,
     getLocationsForSelect,
+    createRental,
+    getRentals,
 } from './instanceApi';
 
 export {

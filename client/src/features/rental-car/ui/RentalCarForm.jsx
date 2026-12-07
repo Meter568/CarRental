@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { Form, Formik } from 'formik';
 import {
@@ -18,8 +19,11 @@ import {
 import { initialValues } from '../model/initialValues';
 import { rentalSchema } from '../model/validationSchema';
 import { getLocationsForSelectThunk } from '../../../entities/locations/model/locationSlice';
+import { createRental } from '../../../shared/api';
+import { useNavigate } from 'react-router-dom';
 
 function RentalCarForm({ car }) {
+    const navigate = useNavigate();
     const dispatch = useDispatch();
     const { locations, isFetching, error } = useSelector((state) => state.locationsData);
 
@@ -27,168 +31,226 @@ function RentalCarForm({ car }) {
         dispatch(getLocationsForSelectThunk());
     }, [dispatch]);
 
-    const renderForm = ({ values, handleChange, handleBlur, errors, touched }) => (
-        <Box
-            sx={{
-                width: { xs: '100%', md: 380 },
-                flexShrink: 0,
-                alignSelf: { xs: 'stretch', md: 'flex-start' },
-                p: { xs: 2.5, md: 3 },
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
-                boxShadow: '0 8px 24px rgba(8, 22, 39, 0.08)',
-            }}
-        >
-            <Stack spacing={2.25}>
-                <Box>
-                    <Typography
-                        variant="overline"
-                        color="success.dark"
-                    >
-                        Your rental
-                    </Typography>
-                    <Typography
-                        variant="h6"
-                        component="h2"
-                        sx={{ fontWeight: 700, lineHeight: 1.25 }}
-                    >
-                        {car.brand} {car.model}
-                    </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                    <Typography
-                        variant="h5"
-                        sx={{ fontWeight: 700 }}
-                    >
-                        ${car.pricePerDay}
-                    </Typography>
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                    >
-                        per day
-                    </Typography>
-                </Box>
-                <Divider />
-                <Form>
-                    <Stack spacing={2}>
-                        <TextField
-                            fullWidth
-                            required
-                            type="date"
-                            label="Pickup date"
-                            name="pickUpDate"
-                            value={values.pickUpDate}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            error={Boolean(touched.pickUpDate && errors.pickUpDate)}
-                            helperText={touched.pickUpDate && errors.pickUpDate ? errors.pickUpDate : ''}
-                            slotProps={{ inputLabel: { shrink: true } }}
-                        />
-                        <TextField
-                            fullWidth
-                            required
-                            type="date"
-                            label="Return date"
-                            name="returnDate"
-                            value={values.returnDate}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            error={Boolean(touched.returnDate && errors.returnDate)}
-                            helperText={touched.returnDate && errors.returnDate ? errors.returnDate : ''}
-                            slotProps={{ inputLabel: { shrink: true } }}
-                        />
-                        <FormControl
-                            fullWidth
-                            required
-                            error={Boolean(touched.locationId && errors.locationId)}
-                            disabled={isFetching || locations.length === 0}
+    const handleSubmit = async (values, { resetForm, setSubmitting }) => {
+        if (values.paymentMethod !== 'cash') {
+            toast.error('Card payment is not implemented yet.');
+            return;
+        }
+        setSubmitting(true);
+        try {
+            const pickupTime = Date.parse(`${values.pickUpDate}T00:00:00Z`);
+            const returnTime = Date.parse(`${values.returnDate}T00:00:00Z`);
+            const rentalDays =
+                Number.isFinite(pickupTime) && Number.isFinite(returnTime) && returnTime > pickupTime
+                    ? (returnTime - pickupTime) / 86400000
+                    : 0;
+            const totalAmount = Number((rentalDays * Number(car.pricePerDay)).toFixed(2));
+
+            await createRental({
+                carId: car.id,
+                locationId: Number(values.locationId),
+                pickUpDate: values.pickUpDate,
+                returnDate: values.returnDate,
+                paymentMethod: values.paymentMethod,
+                totalAmount,
+            });
+            toast.success('Your cash rental has been created.');
+            resetForm();
+            navigate('/my-bookings');
+        } catch (requestError) {
+            toast.error(requestError.response?.data?.message || 'Failed to create rental.');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const renderForm = ({ values, handleChange, handleBlur, errors, touched, isSubmitting }) => {
+        const pickupTime = Date.parse(`${values.pickUpDate}T00:00:00Z`);
+        const returnTime = Date.parse(`${values.returnDate}T00:00:00Z`);
+        const rentalDays =
+            Number.isFinite(pickupTime) && Number.isFinite(returnTime) && returnTime > pickupTime
+                ? (returnTime - pickupTime) / 86400000
+                : 0;
+        const totalPrice = rentalDays * Number(car.pricePerDay);
+
+        return (
+            <Box
+                sx={{
+                    width: { xs: '100%', md: 380 },
+                    flexShrink: 0,
+                    alignSelf: { xs: 'stretch', md: 'flex-start' },
+                    p: { xs: 2.5, md: 3 },
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 2,
+                    bgcolor: 'background.paper',
+                    boxShadow: '0 8px 24px rgba(8, 22, 39, 0.08)',
+                }}
+            >
+                <Stack spacing={2.25}>
+                    <Box>
+                        <Typography
+                            variant="overline"
+                            color="success.dark"
                         >
-                            <InputLabel id="rental-location-label">Pickup location</InputLabel>
-                            <Select
-                                labelId="rental-location-label"
-                                id="rental-location"
-                                name="locationId"
-                                value={values.locationId}
-                                label="Pickup location"
+                            Your rental
+                        </Typography>
+                        <Typography
+                            variant="h6"
+                            component="h2"
+                            sx={{ fontWeight: 700, lineHeight: 1.25 }}
+                        >
+                            {car.brand} {car.model}
+                        </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                        <Typography
+                            variant="h5"
+                            sx={{ fontWeight: 700 }}
+                        >
+                            ${car.pricePerDay}
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                        >
+                            per day
+                        </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                        >
+                            {rentalDays > 0 ? `Total for ${rentalDays} ${rentalDays === 1 ? 'day' : 'days'}` : 'Total'}
+                        </Typography>
+                        <Typography
+                            variant="h6"
+                            sx={{ fontWeight: 700 }}
+                        >
+                            {rentalDays > 0 ? `$${totalPrice}` : 'Select dates'}
+                        </Typography>
+                    </Box>
+                    <Divider />
+                    <Form>
+                        <Stack spacing={2}>
+                            <TextField
+                                fullWidth
+                                required
+                                type="date"
+                                label="Pickup date"
+                                name="pickUpDate"
+                                value={values.pickUpDate}
                                 onChange={handleChange}
                                 onBlur={handleBlur}
-                            >
-                                {locations.map((location) => (
-                                    <MenuItem
-                                        key={location.id}
-                                        value={String(location.id)}
-                                    >
-                                        {location.city}, {location.street} {location.buildingNumber}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                            <FormHelperText>
-                                {touched.locationId && errors.locationId
-                                    ? errors.locationId
-                                    : isFetching
-                                      ? 'Loading locations...'
-                                      : error || (locations.length === 0 ? 'No locations available' : '')}
-                            </FormHelperText>
-                        </FormControl>
-                        <FormControl
-                            fullWidth
-                            required
-                            error={Boolean(touched.paymentMethod && errors.paymentMethod)}
-                        >
-                            <InputLabel id="rental-payment-method-label">Payment method</InputLabel>
-                            <Select
-                                labelId="rental-payment-method-label"
-                                id="rental-payment-method"
-                                name="paymentMethod"
-                                value={values.paymentMethod}
-                                label="Payment method"
+                                error={Boolean(touched.pickUpDate && errors.pickUpDate)}
+                                helperText={touched.pickUpDate && errors.pickUpDate ? errors.pickUpDate : ''}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                            <TextField
+                                fullWidth
+                                required
+                                type="date"
+                                label="Return date"
+                                name="returnDate"
+                                value={values.returnDate}
                                 onChange={handleChange}
                                 onBlur={handleBlur}
+                                error={Boolean(touched.returnDate && errors.returnDate)}
+                                helperText={touched.returnDate && errors.returnDate ? errors.returnDate : ''}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                            <FormControl
+                                fullWidth
+                                required
+                                error={Boolean(touched.locationId && errors.locationId)}
+                                disabled={isFetching || locations.length === 0}
                             >
-                                <MenuItem value="cash">Cash</MenuItem>
-                                <MenuItem value="card">Card</MenuItem>
-                            </Select>
-                            <FormHelperText>
-                                {touched.paymentMethod && errors.paymentMethod ? errors.paymentMethod : ''}
-                            </FormHelperText>
-                        </FormControl>
-                        <Button
-                            type="button"
-                            variant="contained"
-                            fullWidth
-                            disabled={!values.paymentMethod}
-                            sx={{
-                                mt: 0.5,
-                                py: 1.25,
-                                bgcolor: '#35ad55',
-                                color: '#081627',
-                                fontWeight: 700,
-                                '&:hover': { bgcolor: '#2d984a' },
-                                '&.Mui-disabled': {
-                                    bgcolor: 'action.disabledBackground',
-                                    color: 'text.disabled',
-                                },
-                            }}
-                        >
-                            {values.paymentMethod === 'cash'
-                                ? 'Rent with cash'
-                                : values.paymentMethod === 'card'
-                                  ? 'Continue to Stripe'
-                                  : 'Select payment method'}
-                        </Button>
-                    </Stack>
-                </Form>
-            </Stack>
-        </Box>
-    );
+                                <InputLabel id="rental-location-label">Pickup location</InputLabel>
+                                <Select
+                                    labelId="rental-location-label"
+                                    id="rental-location"
+                                    name="locationId"
+                                    value={values.locationId}
+                                    label="Pickup location"
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                >
+                                    {locations.map((location) => (
+                                        <MenuItem
+                                            key={location.id}
+                                            value={String(location.id)}
+                                        >
+                                            {location.city}, {location.street} {location.buildingNumber}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                <FormHelperText>
+                                    {touched.locationId && errors.locationId
+                                        ? errors.locationId
+                                        : isFetching
+                                          ? 'Loading locations...'
+                                          : error || (locations.length === 0 ? 'No locations available' : '')}
+                                </FormHelperText>
+                            </FormControl>
+                            <FormControl
+                                fullWidth
+                                required
+                                error={Boolean(touched.paymentMethod && errors.paymentMethod)}
+                            >
+                                <InputLabel id="rental-payment-method-label">Payment method</InputLabel>
+                                <Select
+                                    labelId="rental-payment-method-label"
+                                    id="rental-payment-method"
+                                    name="paymentMethod"
+                                    value={values.paymentMethod}
+                                    label="Payment method"
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                >
+                                    <MenuItem value="cash">Cash</MenuItem>
+                                    <MenuItem value="card">Card</MenuItem>
+                                </Select>
+                                <FormHelperText>
+                                    {touched.paymentMethod && errors.paymentMethod ? errors.paymentMethod : ''}
+                                </FormHelperText>
+                            </FormControl>
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                fullWidth
+                                disabled={!values.paymentMethod || isSubmitting}
+                                sx={{
+                                    mt: 0.5,
+                                    py: 1.25,
+                                    bgcolor: '#35ad55',
+                                    color: '#081627',
+                                    fontWeight: 700,
+                                    '&:hover': { bgcolor: '#2d984a' },
+                                    '&.Mui-disabled': {
+                                        bgcolor: 'action.disabledBackground',
+                                        color: 'text.disabled',
+                                    },
+                                }}
+                            >
+                                {values.paymentMethod === 'cash'
+                                    ? 'Rent with cash'
+                                    : values.paymentMethod === 'card'
+                                      ? 'Continue to Stripe'
+                                      : 'Select payment method'}
+                            </Button>
+                        </Stack>
+                    </Form>
+                </Stack>
+            </Box>
+        );
+    };
 
     return (
         <Formik
             initialValues={initialValues}
             validationSchema={rentalSchema}
+            onSubmit={handleSubmit}
         >
             {renderForm}
         </Formik>

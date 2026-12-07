@@ -61,3 +61,7 @@ export const logoutUser = () => httpClient.post('/users/logout');
 export const updateUser = (body) => httpClient.put('/users/update', body);
 
 export const getLocationsForSelect = () => httpClient.get('/locations/select');
+
+export const createRental = (body) => httpClient.post(`/rentals`, body);
+
+export const getRentals = () => httpClient.get(`/rentals`);

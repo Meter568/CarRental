@@ -11,6 +11,7 @@ import { transmissionReducer } from '../../entities/transmissions';
 import { typeAdminReducer } from '../../entities/typesAdmin';
 import { carAdminReducer } from '../../entities/carsAdmin';
 import { locationReducer } from '../../entities/locations';
+import { rentalReducer } from '../../entities/rentals';
 
 export const store = configureStore({
     reducer: {
@@ -26,5 +27,6 @@ export const store = configureStore({
         typesAdminData: typeAdminReducer,
         carsAdminData: carAdminReducer,
         locationsData: locationReducer,
+        rentalsData: rentalReducer,
     },
 });

@@ -194,7 +194,7 @@ function Header() {
                                 </MenuItem>
                                 <MenuItem
                                     component={RouterLink}
-                                    to="/bookings"
+                                    to="/my-bookings"
                                     onClick={handleUserMenuClose}
                                 >
                                     My Bookings
