@@ -205,22 +205,41 @@ class CarController {
                 ...carData
             } = foundCar.toJSON();
 
+            const today = new Date();
+            today.setUTCHours(0, 0, 0, 0);
+
             const activeRental = await Rental.findOne({
                 where: {
                     carId: foundCar.id,
                     status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
-                    returnDate: { [Sequelize.Op.gte]: new Date() },
+                    pickUpDate: { [Sequelize.Op.lte]: today },
+                    returnDate: { [Sequelize.Op.gte]: today },
                 },
                 order: [['returnDate', 'DESC']],
                 attributes: ['returnDate'],
             });
 
+            const upcomingRental = await Rental.findOne({
+                where: {
+                    carId: foundCar.id,
+                    status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
+                    pickUpDate: { [Sequelize.Op.gt]: today },
+                },
+                order: [['pickUpDate', 'ASC']],
+                attributes: ['pickUpDate'],
+            });
+
             let rentedUntil = null;
+            let nextRentalDate = null;
 
             if (activeRental) {
                 const nextAvailableDate = new Date(activeRental.returnDate);
                 nextAvailableDate.setUTCDate(nextAvailableDate.getUTCDate() + 1);
                 rentedUntil = nextAvailableDate.toISOString().slice(0, 10);
+            }
+
+            if (upcomingRental) {
+                nextRentalDate = new Date(upcomingRental.pickUpDate).toISOString().slice(0, 10);
             }
 
             const car = {
@@ -230,6 +249,7 @@ class CarController {
                 engine: engineCar?.title ?? null,
                 transmission: transmissionCar?.title ?? null,
                 rentedUntil,
+                nextRentalDate,
             };
 
             res.status(200).send(car);

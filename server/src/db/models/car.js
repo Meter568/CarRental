@@ -52,10 +52,6 @@ module.exports = (sequelize, DataTypes) => {
             },
             image: DataTypes.STRING,
             description: DataTypes.TEXT,
-            isAvailable: {
-                type: DataTypes.BOOLEAN,
-                defaultValue: true,
-            },
         },
         {
             sequelize,

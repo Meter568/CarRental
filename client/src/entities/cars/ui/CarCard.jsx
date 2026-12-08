@@ -47,22 +47,6 @@ function CarCard({ car }) {
                 <Box
                     sx={{
                         position: 'absolute',
-                        top: 12,
-                        left: 12,
-                        px: 1.25,
-                        py: 0.5,
-                        borderRadius: 1,
-                        color: 'common.white',
-                        backgroundColor: car.isAvailable ? 'success.dark' : 'text.secondary',
-                        fontSize: 13,
-                        fontWeight: 600,
-                    }}
-                >
-                    {car.isAvailable ? 'Available' : 'Unavailable'}
-                </Box>
-                <Box
-                    sx={{
-                        position: 'absolute',
                         right: 12,
                         bottom: 12,
                         px: 1.5,

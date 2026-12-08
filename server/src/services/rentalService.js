@@ -53,7 +53,7 @@ class RentalService {
             where: {
                 carId: car.id,
                 status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
-                pickUpDate: { [Sequelize.Op.lt]: returned },
+                pickUpDate: { [Sequelize.Op.lte]: returned },
                 returnDate: { [Sequelize.Op.gt]: pickup },
             },
             transaction,
@@ -89,8 +89,6 @@ class RentalService {
             },
             { transaction },
         );
-
-        await Car.update({ isAvailable: false }, { where: { id: car.id }, transaction });
 
         await transaction.commit();
 

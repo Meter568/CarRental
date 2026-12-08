@@ -17,10 +17,25 @@ import {
 } from '@mui/material';
 
 import { initialValues } from '../model/initialValues';
-import { rentalSchema } from '../model/validationSchema';
+import { createRentalSchema } from '../model/validationSchema';
 import { getLocationsForSelectThunk } from '../../../entities/locations/model/locationSlice';
 import { createRental } from '../../../shared/api';
 import { useNavigate } from 'react-router-dom';
+
+function getLocalDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+function addDaysToDate(dateString, days) {
+    const date = new Date(`${dateString}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+
+    return date.toISOString().slice(0, 10);
+}
 
 function RentalCarForm({ car }) {
     const navigate = useNavigate();
@@ -67,11 +82,18 @@ function RentalCarForm({ car }) {
     const renderForm = ({ values, handleChange, handleBlur, errors, touched, isSubmitting }) => {
         const pickupTime = Date.parse(`${values.pickUpDate}T00:00:00Z`);
         const returnTime = Date.parse(`${values.returnDate}T00:00:00Z`);
+
         const rentalDays =
             Number.isFinite(pickupTime) && Number.isFinite(returnTime) && returnTime > pickupTime
                 ? (returnTime - pickupTime) / 86400000
                 : 0;
+
         const totalPrice = rentalDays * Number(car.pricePerDay);
+
+        const todayDate = getLocalDateString();
+        
+        const maxRentalDate = car.nextRentalDate ? addDaysToDate(car.nextRentalDate, -1) : undefined;
+        const minReturnDate = values.pickUpDate ? addDaysToDate(values.pickUpDate, 1) : addDaysToDate(todayDate, 1);
 
         return (
             <Box
@@ -145,7 +167,13 @@ function RentalCarForm({ car }) {
                                 onBlur={handleBlur}
                                 error={Boolean(touched.pickUpDate && errors.pickUpDate)}
                                 helperText={touched.pickUpDate && errors.pickUpDate ? errors.pickUpDate : ''}
-                                slotProps={{ inputLabel: { shrink: true } }}
+                                slotProps={{
+                                    inputLabel: { shrink: true },
+                                    htmlInput: {
+                                        min: todayDate,
+                                        ...(maxRentalDate ? { max: maxRentalDate } : {}),
+                                    },
+                                }}
                             />
                             <TextField
                                 fullWidth
@@ -158,7 +186,13 @@ function RentalCarForm({ car }) {
                                 onBlur={handleBlur}
                                 error={Boolean(touched.returnDate && errors.returnDate)}
                                 helperText={touched.returnDate && errors.returnDate ? errors.returnDate : ''}
-                                slotProps={{ inputLabel: { shrink: true } }}
+                                slotProps={{
+                                    inputLabel: { shrink: true },
+                                    htmlInput: {
+                                        min: minReturnDate,
+                                        ...(maxRentalDate ? { max: maxRentalDate } : {}),
+                                    },
+                                }}
                             />
                             <FormControl
                                 fullWidth
@@ -249,7 +283,7 @@ function RentalCarForm({ car }) {
     return (
         <Formik
             initialValues={initialValues}
-            validationSchema={rentalSchema}
+            validationSchema={createRentalSchema(car.nextRentalDate)}
             onSubmit={handleSubmit}
         >
             {renderForm}
