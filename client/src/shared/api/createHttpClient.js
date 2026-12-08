@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+const refreshPromises = new Map();
+
 const getErrorMessage = (error, fallbackMessage = 'A request error occurred') => {
     const data = error.response?.data;
 
@@ -55,8 +57,6 @@ export const createHttpClient = ({ baseURL, refreshURL }) => {
         withCredentials: true,
     });
 
-    let refreshPromise = null;
-
     httpClient.interceptors.request.use(
         (config) => {
             const accessToken = localStorage.getItem('accessToken');
@@ -91,6 +91,8 @@ export const createHttpClient = ({ baseURL, refreshURL }) => {
                 originalRequest._isRetry = true;
 
                 try {
+                    let refreshPromise = refreshPromises.get(refreshURL);
+
                     if (!refreshPromise) {
                         refreshPromise = axios
                             .get(refreshURL, { withCredentials: true })
@@ -100,8 +102,9 @@ export const createHttpClient = ({ baseURL, refreshURL }) => {
                                 return accessToken;
                             })
                             .finally(() => {
-                                refreshPromise = null;
+                                refreshPromises.delete(refreshURL);
                             });
+                        refreshPromises.set(refreshURL, refreshPromise);
                     }
 
                     const accessToken = await refreshPromise;
@@ -112,11 +115,13 @@ export const createHttpClient = ({ baseURL, refreshURL }) => {
 
                     return httpClient.request(originalRequest);
                 } catch (refreshError) {
-                    localStorage.removeItem('accessToken');
-                    return errorHandler(
-                        refreshError.response ? refreshError : error,
-                        'Session expired. You need to log in again.',
-                    );
+                    const refreshStatus = refreshError.response?.status;
+
+                    if (refreshStatus === 401 || refreshStatus === 403) {
+                        localStorage.removeItem('accessToken');
+                    }
+
+                    return errorHandler(refreshError, 'Session expired. You need to log in again.');
                 }
             }
 

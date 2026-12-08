@@ -24,6 +24,12 @@ const statusColors = {
     cancelled: 'error',
 };
 
+const statusPaymentColors = {
+    pending: 'warning',
+    succeeded: 'success',
+    cancelled: 'error',
+};
+
 const RENTALS_PER_PAGE = 5;
 
 function MyBookingsPage() {
@@ -106,11 +112,12 @@ function MyBookingsPage() {
                         {rentals.map((rental) => (
                             <Box
                                 key={rental.id}
+                                component="article"
                                 sx={{
                                     display: 'grid',
                                     gridTemplateColumns: {
                                         xs: '1fr',
-                                        md: '220px minmax(0, 1fr) 180px',
+                                        md: 'minmax(0, 1fr) 248px',
                                     },
                                     alignItems: 'stretch',
                                     border: '1px solid',
@@ -118,102 +125,132 @@ function MyBookingsPage() {
                                     borderRadius: 2,
                                     overflow: 'hidden',
                                     bgcolor: 'background.paper',
-                                    boxShadow: '0 8px 24px rgba(8, 22, 39, 0.06)',
+                                    boxShadow: '0 6px 20px rgba(8, 22, 39, 0.055)',
                                 }}
                             >
                                 <Box
                                     sx={{
-                                        minHeight: { xs: 190, md: '100%' },
-                                        bgcolor: 'grey.100',
+                                        display: 'grid',
+                                        gridTemplateColumns: { xs: '1fr', sm: '200px minmax(0, 1fr)' },
+                                        minWidth: 0,
                                     }}
                                 >
                                     <Box
-                                        component="img"
-                                        src={`${baseUrlStatic}/cars/${rental.car?.image}`}
-                                        alt={`${rental.car?.brand ?? ''} ${rental.car?.model ?? ''}`}
                                         sx={{
-                                            width: '100%',
-                                            height: '100%',
-                                            minHeight: { xs: 190, md: 210 },
-                                            objectFit: 'cover',
-                                            display: 'block',
+                                            aspectRatio: { xs: '16 / 9', sm: 'auto' },
+                                            height: { sm: '100%' },
+                                            minHeight: { sm: 220 },
+                                            bgcolor: 'grey.100',
                                         }}
-                                    />
-                                </Box>
+                                    >
+                                        <Box
+                                            component="img"
+                                            src={`${baseUrlStatic}/cars/${rental.car?.image}`}
+                                            alt={`${rental.car?.brand ?? ''} ${rental.car?.model ?? ''}`}
+                                            sx={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'cover',
+                                            }}
+                                        />
+                                    </Box>
 
-                                <Box sx={{ p: { xs: 2.5, sm: 3 } }}>
-                                    <Typography
-                                        variant="h6"
-                                        fontWeight={700}
-                                    >
-                                        {rental.car?.brand} {rental.car?.model}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                        sx={{ mb: 2 }}
-                                    >
-                                        {rental.car?.year} · {rental.car?.type}
-                                    </Typography>
-
-                                    <Stack
-                                        direction={{ xs: 'column', sm: 'row' }}
-                                        spacing={{ xs: 1.5, sm: 3 }}
-                                        sx={{ alignItems: { sm: 'flex-start' } }}
-                                    >
-                                        <Box sx={{ minWidth: 120 }}>
+                                    <Box sx={{ p: { xs: 2.5, sm: 3 } }}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                mb: 1.5,
+                                                flexWrap: 'wrap',
+                                                justifyContent: 'space-between',
+                                                alignItems: 'center',
+                                            }}
+                                        >
                                             <Typography
-                                                variant="caption"
+                                                variant="overline"
                                                 color="text.secondary"
-                                                sx={{ textTransform: 'uppercase' }}
                                             >
-                                                Booking
-                                            </Typography>
-                                            <Typography
-                                                variant="body1"
-                                                fontWeight={700}
-                                            >
-                                                #{rental.id}
+                                                Booking #{rental.id}
                                             </Typography>
                                             <Chip
-                                                label={rental.status}
+                                                label={rental.status || 'unknown'}
                                                 size="small"
                                                 color={statusColors[rental.status] || 'default'}
-                                                sx={{ mt: 0.75, textTransform: 'capitalize' }}
+                                                sx={{ textTransform: 'capitalize' }}
                                             />
+                                        </Stack>
+                                        <Typography
+                                            variant="h6"
+                                            component="h2"
+                                            fontWeight={700}
+                                            sx={{ lineHeight: 1.25 }}
+                                        >
+                                            {rental.car?.brand} {rental.car?.model}
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ mt: 0.5 }}
+                                        >
+                                            {rental.car?.year} · {rental.car?.type}
+                                        </Typography>
+
+                                        <Box
+                                            sx={{
+                                                display: 'grid',
+                                                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                                                gap: 1.5,
+                                                mt: 2.5,
+                                                p: 1.5,
+                                                borderRadius: 1,
+                                                bgcolor: '#f1f7f3',
+                                            }}
+                                        >
+                                            <Box sx={{ minWidth: 0 }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    color="text.secondary"
+                                                >
+                                                    Pick-up
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    fontWeight={700}
+                                                >
+                                                    {formatDate(rental.pickUpDate)}
+                                                </Typography>
+                                            </Box>
+                                            <Box sx={{ minWidth: 0 }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    color="text.secondary"
+                                                >
+                                                    Return
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    fontWeight={700}
+                                                >
+                                                    {formatDate(rental.returnDate)}
+                                                </Typography>
+                                            </Box>
                                         </Box>
 
-                                        <Divider
-                                            orientation="vertical"
-                                            flexItem
-                                            sx={{ display: { xs: 'none', sm: 'block' } }}
-                                        />
-
-                                        <Box>
+                                        <Box sx={{ mt: 2 }}>
                                             <Typography
                                                 variant="caption"
                                                 color="text.secondary"
-                                                sx={{ textTransform: 'uppercase' }}
-                                            >
-                                                Rental period
-                                            </Typography>
-                                            <Typography
-                                                variant="body1"
-                                                fontWeight={700}
-                                            >
-                                                {formatDate(rental.pickUpDate)} — {formatDate(rental.returnDate)}
-                                            </Typography>
-
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                sx={{ textTransform: 'uppercase', mt: 1.5, display: 'block' }}
                                             >
                                                 Pick-up location
                                             </Typography>
-                                            <Typography variant="body2">{rental.location}</Typography>
+                                            <Typography
+                                                variant="body2"
+                                                fontWeight={600}
+                                            >
+                                                {rental.location || 'Not specified'}
+                                            </Typography>
                                         </Box>
-                                    </Stack>
+                                    </Box>
                                 </Box>
 
                                 <Box
@@ -222,12 +259,11 @@ function MyBookingsPage() {
                                         display: 'flex',
                                         flexDirection: 'column',
                                         justifyContent: 'space-between',
-                                        alignItems: { xs: 'flex-start', md: 'flex-end' },
-                                        textAlign: { md: 'right' },
+                                        alignItems: 'stretch',
                                         borderLeft: { xs: 0, md: '1px solid' },
                                         borderTop: { xs: '1px solid', md: 0 },
                                         borderColor: 'divider',
-                                        bgcolor: '#fbfcfd',
+                                        bgcolor: '#f7faf8',
                                     }}
                                 >
                                     <Box>
@@ -239,16 +275,60 @@ function MyBookingsPage() {
                                             Total price
                                         </Typography>
                                         <Typography
-                                            variant="h5"
+                                            variant="h4"
                                             fontWeight={800}
+                                            sx={{ mt: 0.25, lineHeight: 1.1 }}
                                         >
                                             ${Number(rental.totalAmount).toFixed(2)}
                                         </Typography>
+                                        <Divider sx={{ my: 2 }} />
+                                        <Stack
+                                            spacing={0.75}
+                                            sx={{ width: '100%' }}
+                                        >
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+                                            >
+                                                <Typography
+                                                    variant="caption"
+                                                    color="text.secondary"
+                                                >
+                                                    Payment
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    fontWeight={600}
+                                                    sx={{ textTransform: 'capitalize' }}
+                                                >
+                                                    {rental.paymentMethod || 'Unknown'}
+                                                </Typography>
+                                            </Stack>
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+                                            >
+                                                <Typography
+                                                    variant="caption"
+                                                    color="text.secondary"
+                                                >
+                                                    Status
+                                                </Typography>
+                                                <Chip
+                                                    label={rental.paymentStatus || 'Unknown'}
+                                                    size="small"
+                                                    color={statusPaymentColors[rental.paymentStatus] || 'default'}
+                                                    sx={{ textTransform: 'capitalize' }}
+                                                />
+                                            </Stack>
+                                        </Stack>
                                     </Box>
                                     <Typography
                                         variant="body2"
                                         color="text.secondary"
-                                        sx={{ mt: { xs: 2, md: 0 } }}
+                                        sx={{ mt: 2 }}
                                     >
                                         Booked on {formatDate(rental.createdAt)}
                                     </Typography>

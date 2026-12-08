@@ -21,6 +21,7 @@ class RentalController {
             const data = await rentalService.getRentals(id, limit, offset);
             res.status(200).send(data);
         } catch (error) {
+            console.log(error);
             next(error);
         }
     }

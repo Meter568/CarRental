@@ -148,13 +148,18 @@ class RentalService {
                     model: Location,
                     attributes: ['city', 'street', 'buildingNumber'],
                 },
+                {
+                    model: Payment,
+                    attributes: ['status', 'paymentMethod'],
+                    separate: true,
+                },
             ],
             limit,
             offset,
         });
 
         const rentals = data.map((rental) => {
-            const { Car: rentedCar, Location: location, ...rentalData } = rental.toJSON();
+            const { Car: rentedCar, Location: location, Payments: payments, ...rentalData } = rental.toJSON();
 
             let car = null;
 
@@ -173,6 +178,8 @@ class RentalService {
                 ...rentalData,
                 car,
                 location: locationText,
+                paymentMethod: payments?.[0]?.paymentMethod ?? null,
+                paymentStatus: payments?.[0]?.status ?? null,
             };
         });
 
