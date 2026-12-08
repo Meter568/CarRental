@@ -72,7 +72,7 @@ function CreateCarForm({
             Object.entries(values).forEach(([key, value]) => {
                 if (key === 'image') {
                     if (value instanceof File) formData.append(key, value);
-                } else if (value !== '' && value != null) {
+                } else if (value !== '' && value !== null) {
                     formData.append(key, String(value));
                 }
             });

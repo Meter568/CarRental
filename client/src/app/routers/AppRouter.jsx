@@ -17,6 +17,7 @@ import { CarsAdminPage } from '../../pages/CarsAdmin';
 import { CarsPage } from '../../pages/Cars';
 import { CarPage } from '../../pages/Car';
 import { MyBookingsPage } from '../../pages/MyBookings';
+import { LocationsAdminPage } from '../../pages/LocationsAdmin';
 
 const router = createBrowserRouter([
     {
@@ -92,6 +93,10 @@ const router = createBrowserRouter([
             {
                 path: 'cars',
                 element: <CarsAdminPage />,
+            },
+            {
+                path: 'locations',
+                element: <LocationsAdminPage />,
             },
         ],
     },

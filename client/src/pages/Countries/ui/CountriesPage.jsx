@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import {
@@ -42,22 +42,18 @@ function CountriesPage() {
 
     const [selectedCountry, setSelectedCountry] = useState(null);
 
-    const getCountries = (page, result, title) => dispatch(getCountriesThunk({ page, result, title }));
-
-    useEffect(() => {
-        const timerId = setTimeout(() => {
-            getCountries(page, COUNTRIES_PER_PAGE, title);
-        }, 300);
-        return () => clearTimeout(timerId);
-    }, [dispatch, page, title]);
-
     const pageCount = Math.max(1, Math.ceil(total / COUNTRIES_PER_PAGE));
+    const currentPage = Math.min(page, pageCount);
+
+    const getCountries = useCallback(
+        (pageNumber, result, title) => dispatch(getCountriesThunk({ page: pageNumber, result, title })),
+        [dispatch],
+    );
 
     useEffect(() => {
-        if (page > pageCount) {
-            setPage(pageCount);
-        }
-    }, [page, pageCount]);
+        const timerId = setTimeout(() => getCountries(currentPage, COUNTRIES_PER_PAGE, title), 300);
+        return () => clearTimeout(timerId);
+    }, [currentPage, title, getCountries]);
 
     const handleDelete = async (country) => {
         if (window.confirm(`Delete ${country.title}?`)) {
@@ -296,7 +292,7 @@ function CountriesPage() {
                     {total > COUNTRIES_PER_PAGE && (
                         <CustomPagination
                             pageCount={pageCount}
-                            page={page}
+                            page={currentPage}
                             setPage={setPage}
                             isFetching={isFetching}
                             aria_label={'Countries pagination'}

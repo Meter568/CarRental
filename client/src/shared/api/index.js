@@ -58,4 +58,8 @@ export {
     createCar,
     updateCar,
     deleteCar,
+    getLocations,
+    createLocation,
+    updateLocation,
+    deleteLocation,
 } from './instanceAdmin';

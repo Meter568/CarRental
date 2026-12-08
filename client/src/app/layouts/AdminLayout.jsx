@@ -5,6 +5,7 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import BallotOutlinedIcon from '@mui/icons-material/BallotOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
+import LocationCityOutlinedIcon from '@mui/icons-material/LocationCityOutlined';
 import { useSelector } from 'react-redux';
 import { NavLink, Outlet } from 'react-router-dom';
 
@@ -64,6 +65,12 @@ function AdminLayout() {
             name: 'Manage Countries',
             to: '/admin-panel/countries',
             icon: <PublicOutlinedIcon fontSize="small" />,
+        },
+        {
+            id: 11,
+            name: 'Manage Locations',
+            to: '/admin-panel/locations',
+            icon: <LocationCityOutlinedIcon fontSize="small" />,
         },
     ];
 

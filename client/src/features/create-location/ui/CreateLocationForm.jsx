@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { Form, Formik } from 'formik';
+import {
+    Box,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    TextField,
+    Typography,
+} from '@mui/material';
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
+
+import * as API from '../../../shared/api';
+import { initialValues, locationSchema } from '../../../entities/locationsAdmin';
+
+function CreateLocationForm({ onClose }) {
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleSubmit = async (values, { resetForm }) => {
+        setIsSubmitting(true);
+        try {
+            await API.createLocation(values);
+            toast.success('Location created');
+            resetForm();
+            onClose();
+        } catch (error) {
+            console.log(error.response.data);
+            toast.error(error.response.data[0].message);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const renderForm = ({ values, errors, touched, handleChange, handleBlur, isValid, dirty }) => (
+        <Form>
+            <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
+                <Box>
+                    <Typography
+                        id="create-engine-title"
+                        variant="h6"
+                        component="h6"
+                        sx={{ fontWeight: 700 }}
+                    >
+                        Add engine
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: 0.5 }}
+                    >
+                        Enter title for the new engine
+                    </Typography>
+                </Box>
+                <IconButton
+                    aria-label="Close"
+                    onClick={onClose}
+                    edge="end"
+                    size="small"
+                >
+                    <CloseOutlinedIcon />
+                </IconButton>
+            </DialogTitle>
+            <DialogContent sx={{ pt: '16px !important' }}>
+                <Box>
+                    <TextField
+                        fullWidth
+                        label="City"
+                        name="city"
+                        value={values.city}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        error={Boolean(touched.city && errors.city)}
+                        helperText={touched.city && errors.city ? errors.city : ' '}
+                    />
+                    <TextField
+                        fullWidth
+                        label="Street"
+                        name="street"
+                        value={values.street}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        error={Boolean(touched.street && errors.street)}
+                        helperText={touched.street && errors.street ? errors.street : ' '}
+                    />
+                    <TextField
+                        fullWidth
+                        type="number"
+                        label="Building Number"
+                        name="buildingNumber"
+                        value={values.buildingNumber}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        error={Boolean(touched.buildingNumber && errors.buildingNumber)}
+                        helperText={touched.buildingNumber && errors.buildingNumber ? errors.buildingNumber : ' '}
+                    />
+                </Box>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 3, pt: 0, gap: 1 }}>
+                <Button
+                    onClick={onClose}
+                    color="inherit"
+                >
+                    Cancel
+                </Button>
+                <Button
+                    type="submit"
+                    variant="contained"
+                    disabled={!dirty || !isValid || isSubmitting}
+                >
+                    {isSubmitting ? 'Creating...' : 'Create location'}
+                </Button>
+            </DialogActions>
+        </Form>
+    );
+
+    return (
+        <Dialog
+            open
+            onClose={onClose}
+            fullWidth
+            maxWidth="sm"
+            aria-labelledby="create-location-title"
+            slotProps={{ paper: { sx: { borderRadius: 2, overflow: 'hidden' } } }}
+        >
+            <Formik
+                initialValues={initialValues}
+                validationSchema={locationSchema}
+                onSubmit={handleSubmit}
+            >
+                {renderForm}
+            </Formik>
+        </Dialog>
+    );
+}
+
+export default CreateLocationForm;

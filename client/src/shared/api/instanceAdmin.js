@@ -122,3 +122,12 @@ export const createCar = (body) => httpClientAdmin.post(`/cars`, body);
 export const updateCar = (id, body) => httpClientAdmin.put(`/cars/${id}`, body);
 
 export const deleteCar = (id) => httpClientAdmin.delete(`/cars/${id}`);
+
+// Manage locations
+export const getLocations = (params) => httpClientAdmin.get(`/locations?${queryString.stringify(params)}`);
+
+export const createLocation = (body) => httpClientAdmin.post(`/locations`, body);
+
+export const updateLocation = (id, body) => httpClientAdmin.put(`/locations/${id}`, body);
+
+export const deleteLocation = (id) => httpClientAdmin.delete(`/locations/${id}`);
