@@ -63,3 +63,5 @@ export {
     updateLocation,
     deleteLocation,
 } from './instanceAdmin';
+
+export { createHttpClient, errorHandler } from './createHttpClient';

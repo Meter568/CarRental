@@ -29,7 +29,7 @@ function CreateLocationForm({ onClose }) {
             onClose();
         } catch (error) {
             console.log(error.response.data);
-            toast.error(error.response.data[0].message);
+            toast.error(error.message);
         } finally {
             setIsSubmitting(false);
         }

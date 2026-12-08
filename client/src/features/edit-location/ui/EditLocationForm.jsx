@@ -34,7 +34,7 @@ function EditLocationForm({ values, onUpdated, onClose }) {
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response.data[0].message);
+            toast.error(error.message);
         } finally {
             setIsSubmitting(false);
         }

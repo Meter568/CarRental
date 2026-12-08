@@ -1,40 +1,11 @@
-import axios from 'axios';
+import { createHttpClient } from './createHttpClient';
 import { baseUrl } from '../config';
 import queryString from 'query-string';
 
-const httpClient = axios.create({
+const httpClient = createHttpClient({
     baseURL: baseUrl,
-    withCredentials: true,
+    refreshURL: `${baseUrl}/users/refresh`,
 });
-
-httpClient.interceptors.request.use((config) => {
-    const accessToken = localStorage.getItem('accessToken');
-    if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-    }
-    return config;
-});
-
-httpClient.interceptors.response.use(
-    (config) => config,
-    async (error) => {
-        const originalRequest = error.config;
-
-        if (error.response?.status === 401 && originalRequest && !originalRequest._isRetry) {
-            originalRequest._isRetry = true;
-            try {
-                const response = await axios.get(`${baseUrl}/users/refresh`, { withCredentials: true });
-                localStorage.setItem('accessToken', response.data.accessToken);
-                return httpClient.request(originalRequest);
-            } catch {
-                localStorage.removeItem('accessToken');
-                console.log('NOT AUTHORIZED');
-            }
-        }
-
-        throw error;
-    },
-);
 
 export const getCars = (params) => httpClient.get(`/cars?${queryString.stringify(params)}`);
 

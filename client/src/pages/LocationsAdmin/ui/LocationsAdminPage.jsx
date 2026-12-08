@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { getLocationsThunk } from '../../../entities/locationsAdmin/model/locationSlice';
 import {
     Alert,
     Box,
     Button,
-    IconButton,
     Paper,
     Table,
     TableBody,
@@ -13,18 +11,16 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Tooltip,
     Typography,
 } from '@mui/material';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 
-import * as API from '../../../shared/api';
 import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
 import SkeletonLoading from './SkeletonLoading';
+import { getLocationsThunk } from '../../../entities/locationsAdmin/model/locationSlice';
 import { CreateLocationForm } from '../../../features/create-location';
 import { EditLocationForm } from '../../../features/edit-location';
-import toast from 'react-hot-toast';
+import { DeleteLocationButton } from '../../../features/delete-location';
 
 const LOCATIONS_PER_DAY = 5;
 
@@ -33,8 +29,6 @@ function LocationsAdminPage() {
     const { locations, total, isFetching, error } = useSelector((state) => state.locationsAdminData);
 
     const [page, setPage] = useState(1);
-
-    const [pendingLocationId, setPendingLocationId] = useState(null);
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
     const [isOpenEditForm, setIsOpenEditForm] = useState(false);
@@ -53,21 +47,6 @@ function LocationsAdminPage() {
         const timerId = setTimeout(() => getLocations(currentPage, LOCATIONS_PER_DAY), 300);
         return () => clearTimeout(timerId);
     }, [getLocations, currentPage]);
-
-    const handleDelete = async (location) => {
-        if (window.confirm(`Delete ${location.city} ${location.street} ${location.buildingNumber}`)) {
-            setPendingLocationId(location.id);
-            try {
-                await API.deleteLocation(location.id);
-                await getLocations(page, LOCATIONS_PER_DAY);
-                toast.success('The location deleted successfully');
-            } catch (error) {
-                toast.error(error.response.data[0].message);
-            } finally {
-                setPendingLocationId(null);
-            }
-        }
-    };
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -176,21 +155,12 @@ function LocationsAdminPage() {
                                                 align="right"
                                                 sx={{ whiteSpace: 'nowrap' }}
                                             >
-                                                <Tooltip title="Delete location">
-                                                    <span>
-                                                        <IconButton
-                                                            color="error"
-                                                            aria-label={`Delete ${location.title}`}
-                                                            disabled={pendingLocationId === location.id}
-                                                            onClick={(event) => {
-                                                                event.stopPropagation();
-                                                                handleDelete(location);
-                                                            }}
-                                                        >
-                                                            <DeleteOutlinedIcon />
-                                                        </IconButton>
-                                                    </span>
-                                                </Tooltip>
+                                                <DeleteLocationButton
+                                                    location={location}
+                                                    onUpdated={() => {
+                                                        getLocations(page, LOCATIONS_PER_DAY);
+                                                    }}
+                                                />
                                             </TableCell>
                                         </TableRow>
                                     ))}

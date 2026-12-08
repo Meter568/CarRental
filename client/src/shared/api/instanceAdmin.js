@@ -1,37 +1,11 @@
-import axios from 'axios';
+import { createHttpClient } from './createHttpClient';
 import queryString from 'query-string';
 import { baseUrl, baseUrlAdmin } from '../config';
 
-const httpClientAdmin = axios.create({ baseURL: baseUrlAdmin, withCredentials: true });
-
-httpClientAdmin.interceptors.request.use((config) => {
-    const accessToken = localStorage.getItem('accessToken');
-    if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-    }
-    return config;
+const httpClientAdmin = createHttpClient({
+    baseURL: baseUrlAdmin,
+    refreshURL: `${baseUrl}/users/refresh`,
 });
-
-httpClientAdmin.interceptors.response.use(
-    (config) => config,
-    async (error) => {
-        const originalRequest = error.config;
-
-        if (error.response?.status === 401 && originalRequest && !originalRequest._isRetry) {
-            originalRequest._isRetry = true;
-            try {
-                const response = await axios.get(`${baseUrl}/users/refresh`, { withCredentials: true });
-                localStorage.setItem('accessToken', response.data.accessToken);
-                return httpClientAdmin.request(originalRequest);
-            } catch {
-                localStorage.removeItem('accessToken');
-                console.log('NOT AUTHORIZED');
-            }
-        }
-
-        throw error;
-    },
-);
 
 // Manage users
 export const getUsers = (params) => httpClientAdmin.get(`/users?${queryString.stringify(params)}`);
