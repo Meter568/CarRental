@@ -13,6 +13,7 @@ import { carAdminReducer } from '../../entities/carsAdmin';
 import { locationReducer } from '../../entities/locations';
 import { rentalReducer } from '../../entities/rentals';
 import { locationAdminReducer } from '../../entities/locationsAdmin';
+import { rentalAdminReducer } from '../../entities/rentalsAdmin';
 
 export const store = configureStore({
     reducer: {
@@ -30,5 +31,6 @@ export const store = configureStore({
         locationsData: locationReducer,
         rentalsData: rentalReducer,
         locationsAdminData: locationAdminReducer,
+        rentalsAdminData: rentalAdminReducer,
     },
 });

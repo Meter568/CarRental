@@ -105,3 +105,12 @@ export const createLocation = (body) => httpClientAdmin.post(`/locations`, body)
 export const updateLocation = (id, body) => httpClientAdmin.put(`/locations/${id}`, body);
 
 export const deleteLocation = (id) => httpClientAdmin.delete(`/locations/${id}`);
+
+// Manage rentals
+export const getRentalsForAdmin = (params) => httpClientAdmin.get(`/rentals?${queryString.stringify(params)}`);
+
+export const changeRentalStatus = (id, status) => httpClientAdmin.patch(`/rentals/${id}/change-status`, status);
+
+export const changePaymentStatus = (id, body) => httpClientAdmin.patch(`/rentals/${id}/change-payment-status`, body);
+
+export const deleteRental = (id) => httpClientAdmin.delete(`/rentals/${id}`);

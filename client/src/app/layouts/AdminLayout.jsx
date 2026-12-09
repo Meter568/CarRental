@@ -7,7 +7,7 @@ import BallotOutlinedIcon from '@mui/icons-material/BallotOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import LocationCityOutlinedIcon from '@mui/icons-material/LocationCityOutlined';
 import { useSelector } from 'react-redux';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
 import { baseUrlStatic } from '../../shared/config';
 import {
@@ -17,9 +17,17 @@ import {
     CustomCarIcon,
     CustomTypeIcon,
 } from '../../shared/ui/icons';
+import { useEffect } from 'react';
 
 function AdminLayout() {
-    const { data } = useSelector((state) => state.userData);
+    const navigate = useNavigate();
+    const { data, isAuthenticated, isInitializing } = useSelector((state) => state.userData);
+
+    useEffect(() => {
+        if (!isInitializing && (!isAuthenticated || !['admin', 'owner'].includes(data.role))) {
+            navigate('/');
+        }
+    }, [data.role, isAuthenticated, isInitializing, navigate]);
 
     const links = [
         { id: 1, name: 'Dashboard', to: '/admin-panel', icon: <DashboardOutlinedIcon fontSize="small" /> },

@@ -62,6 +62,10 @@ export {
     createLocation,
     updateLocation,
     deleteLocation,
+    getRentalsForAdmin,
+    changeRentalStatus,
+    changePaymentStatus,
+    deleteRental,
 } from './instanceAdmin';
 
 export { createHttpClient, errorHandler } from './createHttpClient';

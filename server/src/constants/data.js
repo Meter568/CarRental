@@ -345,7 +345,7 @@ module.exports = {
     users: [
         {
             full_name: 'Burzhuy Ananasovich',
-            email: 'admin@gmail.com',
+            email: 'admin@example.com',
             phone: '+380 00 000 0001',
             age: 25,
             sex: 'male',

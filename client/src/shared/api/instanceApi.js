@@ -35,4 +35,4 @@ export const getLocationsForSelect = () => httpClient.get('/locations/select');
 
 export const createRental = (body) => httpClient.post(`/rentals`, body);
 
-export const getRentals = () => httpClient.get(`/rentals`);
+export const getRentals = (params) => httpClient.get(`/rentals?${queryString.stringify(params)}`);

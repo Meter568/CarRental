@@ -12,9 +12,10 @@ const initialState = {
 
 export const getRentalsThunk = createAsyncThunk(
     `${RENTAL_SLICE_NAME}/getRentals`,
-    async (payload, { rejectWithValue }) => {
+    async ({ page, result }, { rejectWithValue }) => {
         try {
-            const { data } = await API.getRentals();
+            const params = { page, result };
+            const { data } = await API.getRentals(params);
             return data;
         } catch (error) {
             return rejectWithValue(error.response.data.message);

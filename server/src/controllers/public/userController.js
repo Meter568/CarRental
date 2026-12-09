@@ -21,7 +21,7 @@ class UserController {
             const userData = await userService.registration(fullName, age, email, phone, sex, password, image, code);
 
             res.cookie('refreshToken', userData.refreshToken, {
-                maxAge: 1 * 60 * 60 * 1000,
+                maxAge: 6 * 60 * 60 * 1000,
                 httpOnly: true,
             });
 
@@ -35,7 +35,7 @@ class UserController {
         try {
             const { email, password } = req.body;
             const userData = await userService.login(email, password);
-            res.cookie('refreshToken', userData.refreshToken, { maxAge: 1 * 60 * 60 * 1000, httpOnly: true });
+            res.cookie('refreshToken', userData.refreshToken, { maxAge: 6 * 60 * 60 * 1000, httpOnly: true });
             return res.status(200).send(userData);
         } catch (error) {
             next(error);
@@ -46,7 +46,7 @@ class UserController {
         try {
             const { refreshToken } = req.cookies;
             const userData = await userService.refresh(refreshToken);
-            res.cookie('refreshToken', userData.refreshToken, { maxAge: 1 * 60 * 60 * 1000, httpOnly: true });
+            res.cookie('refreshToken', userData.refreshToken, { maxAge: 6 * 60 * 60 * 1000, httpOnly: true });
             return res.status(200).send(userData);
         } catch (error) {
             next(error);

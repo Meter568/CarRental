@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+
 import MainLayount from '../layouts/MainLayount';
 import { HomePage } from '../../pages/Home';
 import AuthLayout from '../layouts/AuthLayout';
@@ -18,6 +19,7 @@ import { CarsPage } from '../../pages/Cars';
 import { CarPage } from '../../pages/Car';
 import { MyBookingsPage } from '../../pages/MyBookings';
 import { LocationsAdminPage } from '../../pages/LocationsAdmin';
+import { BookingsPage } from '../../pages/Bookings';
 
 const router = createBrowserRouter([
     {
@@ -97,6 +99,10 @@ const router = createBrowserRouter([
             {
                 path: 'locations',
                 element: <LocationsAdminPage />,
+            },
+            {
+                path: 'bookings',
+                element: <BookingsPage />,
             },
         ],
     },

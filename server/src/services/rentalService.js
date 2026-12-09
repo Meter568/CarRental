@@ -185,6 +185,159 @@ class RentalService {
 
         return { total, rentals };
     }
+
+    async getRentalsForAdmin(limit, offset, id, email) {
+        const { count: total, rows: data } = await Rental.findAndCountAll({
+            order: [['id', 'DESC']],
+            attributes: { exclude: ['userId', 'carId', 'locationId', 'updatedAt'] },
+            include: [
+                {
+                    model: Car,
+                    attributes: {
+                        exclude: [
+                            'brandId',
+                            'typeId',
+                            'engineId',
+                            'transmissionId',
+                            'vin',
+                            'licensePlate',
+                            'createdAt',
+                            'updatedAt',
+                        ],
+                    },
+                    include: [
+                        {
+                            model: Brand,
+                            attributes: ['title'],
+                            required: true,
+                        },
+                        {
+                            model: Type,
+                            attributes: ['title'],
+                            required: true,
+                        },
+                    ],
+                },
+                {
+                    model: Location,
+                    attributes: ['city', 'street', 'buildingNumber'],
+                },
+                {
+                    model: Payment,
+                    attributes: ['status', 'paymentMethod'],
+                    separate: true,
+                },
+                {
+                    model: User,
+                    attributes: ['email'],
+                    required: true,
+                },
+            ],
+            where: {
+                ...(id && { id }),
+                ...(email && { '$User.email$': email }),
+            },
+            limit,
+            offset,
+        });
+
+        const rentals = data.map((rental) => {
+            const {
+                Car: rentedCar,
+                Location: location,
+                Payments: payments,
+                User: user,
+                ...rentalData
+            } = rental.toJSON();
+
+            let car = null;
+
+            if (rentedCar) {
+                const { Brand: rentedBrand, Type: rentedType, ...carData } = rentedCar;
+                car = {
+                    ...carData,
+                    brand: rentedBrand?.title ?? null,
+                    type: rentedType?.title ?? null,
+                };
+            }
+
+            const locationText = location ? `${location.city} ${location.street} ${location.buildingNumber}` : null;
+
+            return {
+                ...rentalData,
+                car,
+                location: locationText,
+                paymentMethod: payments?.[0]?.paymentMethod ?? null,
+                paymentStatus: payments?.[0]?.status ?? null,
+                renterEmail: user?.email ?? null,
+            };
+        });
+
+        return { total, rentals };
+    }
+
+    async patchRentalStatus(id, body) {
+        const transaction = await sequelize.transaction();
+
+        const existRental = await Rental.findByPk(id, { raw: true, transaction });
+
+        if (!existRental) {
+            await transaction.rollback();
+            throw createHttpError(404, 'Rental not found');
+        }
+
+        const [count] = await Rental.update({ status: body.status }, { where: { id }, transaction });
+
+        if (count === 0) {
+            await transaction.rollback();
+            throw createHttpError(404, 'Rental not found');
+        }
+
+        await transaction.commit();
+    }
+
+    async patchPaymentStatus(id, body) {
+        const transaction = await sequelize.transaction();
+
+        const existPayment = await Payment.findOne({ where: { rentalId: id }, raw: true, transaction });
+
+        if (!existPayment) {
+            await transaction.rollback();
+            throw createHttpError(404, 'Payment not found');
+        }
+
+        const [count] = await Payment.update(
+            { status: body.status },
+            { where: { id: existPayment.id }, transaction },
+        );
+
+        if (count === 0) {
+            await transaction.rollback();
+            throw createHttpError(404, 'Payment not found');
+        }
+
+        await transaction.commit();
+    }
+
+    async deleteRentalById(id) {
+        const transaction = await sequelize.transaction();
+
+        const existRental = await Rental.findByPk(id, { raw: true, transaction });
+
+        if (!existRental) {
+            transaction.rollback();
+            throw createHttpError(404, 'Rental not found');
+        }
+
+        const count = await Rental.destroy({ where: { id }, transaction });
+
+        if (count === 0) {
+            await transaction.rollback();
+            return next(createHttpError(404, 'Rental not found'));
+        }
+
+        await transaction.commit();
+    }
 }
 
 module.exports = new RentalService();

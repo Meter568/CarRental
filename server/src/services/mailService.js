@@ -64,6 +64,7 @@ class MailService {
             `Pick-up location: ${location}`,
             `Total: $${Number(totalAmount).toFixed(2)}`,
             `Payment method: ${paymentMethod}`,
+            'If you received this email unexpectedly, you can safely ignore it.',
         ].join('\n');
 
         await this.transporter.sendMail({
@@ -82,6 +83,9 @@ class MailService {
                         <div style="padding:32px">
                             <p style="margin:0 0 24px; font-size:16px; line-height:1.6">
                                 Thank you! Your rental is reserved. Show this booking details at the pickup location.
+                            </p>
+                            <p style="margin:0 0 24px; font-size:14px; line-height:1.6; color:#56705d">
+                                If you received this email unexpectedly, you can safely ignore it.
                             </p>
 
                             <div style="border:1px solid #dfe6e3; border-radius:12px; padding:20px">
