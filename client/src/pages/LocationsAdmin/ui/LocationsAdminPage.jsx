@@ -1,28 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-    Alert,
-    Box,
-    Button,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Typography } from '@mui/material';
 
 import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
-import SkeletonLoading from './SkeletonLoading';
+import SkeletonTableLoading from './SkeletonTableLoading';
 import { getLocationsThunk } from '../../../entities/locationsAdmin/model/locationSlice';
 import { CreateLocationForm } from '../../../features/create-location';
 import { EditLocationForm } from '../../../features/edit-location';
-import { DeleteLocationButton } from '../../../features/delete-location';
+import LocationsTable from './LocationsTable';
 
-const LOCATIONS_PER_DAY = 5;
+const LOCATIONS_PER_PAGE = 5;
 
 function LocationsAdminPage() {
     const dispatch = useDispatch();
@@ -35,7 +23,7 @@ function LocationsAdminPage() {
 
     const [selectedLocation, setSelectedLocation] = useState(null);
 
-    const pageCount = Math.max(1, Math.ceil(total / LOCATIONS_PER_DAY));
+    const pageCount = Math.max(1, Math.ceil(total / LOCATIONS_PER_PAGE));
     const currentPage = Math.min(page, pageCount);
 
     const getLocations = useCallback(
@@ -44,7 +32,7 @@ function LocationsAdminPage() {
     );
 
     useEffect(() => {
-        const timerId = setTimeout(() => getLocations(currentPage, LOCATIONS_PER_DAY), 300);
+        const timerId = setTimeout(() => getLocations(currentPage, LOCATIONS_PER_PAGE), 300);
         return () => clearTimeout(timerId);
     }, [getLocations, currentPage]);
 
@@ -72,7 +60,7 @@ function LocationsAdminPage() {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={() => getCountries(page, COUNTRIES_PER_PAGE, title)}
+                            onClick={() => getLocations(currentPage, LOCATIONS_PER_PAGE)}
                         >
                             Retry
                         </Button>
@@ -102,73 +90,23 @@ function LocationsAdminPage() {
                     }}
                 >
                     {isFetching ? (
-                        <SkeletonLoading count={LOCATIONS_PER_DAY} />
+                        <SkeletonTableLoading count={LOCATIONS_PER_PAGE} />
                     ) : locations.length === 0 && !error ? (
                         <NotFound
                             heading={'No locations found'}
                             text={'Create a new location.'}
                         />
                     ) : locations.length === 0 ? null : (
-                        <TableContainer
-                            component={Paper}
-                            variant="outlined"
-                            sx={{ borderRadius: 1 }}
-                        >
-                            <Table
-                                sx={{ minWidth: 720 }}
-                                aria-label="Countries"
-                            >
-                                <TableHead>
-                                    <TableRow
-                                        sx={{
-                                            bgcolor: '#f3f5f7',
-                                            '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
-                                        }}
-                                    >
-                                        <TableCell>Id</TableCell>
-                                        <TableCell>City</TableCell>
-                                        <TableCell>Street</TableCell>
-                                        <TableCell>Building Number</TableCell>
-                                        <TableCell>Created At</TableCell>
-                                        <TableCell>Updated At</TableCell>
-                                        <TableCell align="right">Delete</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody sx={{ '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                                    {locations.map((location) => (
-                                        <TableRow
-                                            key={location.id}
-                                            hover
-                                            onClick={() => {
-                                                setSelectedLocation(location);
-                                                setIsOpenEditForm(true);
-                                            }}
-                                            sx={{ cursor: 'pointer' }}
-                                        >
-                                            <TableCell>{location.id}</TableCell>
-                                            <TableCell>{location.city}</TableCell>
-                                            <TableCell>{location.street}</TableCell>
-                                            <TableCell>{location.buildingNumber}</TableCell>
-                                            <TableCell>{location.createdAt}</TableCell>
-                                            <TableCell>{location.updatedAt}</TableCell>
-                                            <TableCell
-                                                align="right"
-                                                sx={{ whiteSpace: 'nowrap' }}
-                                            >
-                                                <DeleteLocationButton
-                                                    location={location}
-                                                    onUpdated={() => {
-                                                        getLocations(page, LOCATIONS_PER_DAY);
-                                                    }}
-                                                />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                        <LocationsTable
+                            locations={locations}
+                            setSelectedLocation={setSelectedLocation}
+                            setIsOpenEditForm={setIsOpenEditForm}
+                            handleUpdated={() => {
+                                getLocations(currentPage, LOCATIONS_PER_PAGE);
+                            }}
+                        />
                     )}
-                    {total > LOCATIONS_PER_DAY && (
+                    {total > LOCATIONS_PER_PAGE && (
                         <CustomPagination
                             pageCount={pageCount}
                             page={currentPage}
@@ -183,7 +121,7 @@ function LocationsAdminPage() {
                 <CreateLocationForm
                     onClose={() => {
                         setIsOpenCreateForm(false);
-                        getLocations(page, LOCATIONS_PER_DAY);
+                        getLocations(currentPage, LOCATIONS_PER_PAGE);
                     }}
                 />
             )}
@@ -191,7 +129,7 @@ function LocationsAdminPage() {
                 <EditLocationForm
                     values={selectedLocation}
                     onUpdated={() => {
-                        getLocations(page, LOCATIONS_PER_DAY);
+                        getLocations(currentPage, LOCATIONS_PER_PAGE);
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);

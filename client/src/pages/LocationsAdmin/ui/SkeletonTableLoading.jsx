@@ -1,6 +1,6 @@
 import { Paper, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 
-function SkeletonLoading({ count }) {
+function SkeletonTableLoading({ count }) {
     return (
         <TableContainer
             component={Paper}
@@ -29,7 +29,7 @@ function SkeletonLoading({ count }) {
                 </TableHead>
                 <TableBody>
                     {[...Array(count)].map((_, rowIndex) => (
-                        <TableRow key={`country-skeleton-row-${rowIndex}`}>
+                        <TableRow key={`location-skeleton-row-${rowIndex}`}>
                             <TableCell>
                                 <Skeleton
                                     variant="text"
@@ -87,4 +87,4 @@ function SkeletonLoading({ count }) {
     );
 }
 
-export default SkeletonLoading;
+export default SkeletonTableLoading;
