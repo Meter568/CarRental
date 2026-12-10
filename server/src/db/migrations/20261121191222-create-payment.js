@@ -28,12 +28,8 @@ module.exports = {
                 defaultValue: 'USD',
             },
             payment_method: {
-                type: Sequelize.ENUM('cash', 'card'),
+                type: Sequelize.ENUM('cash'),
                 allowNull: false,
-            },
-            stripe_payment_intent_id: {
-                type: Sequelize.STRING,
-                unique: true,
             },
             status: {
                 type: Sequelize.ENUM('pending', 'succeeded', 'cancelled'),

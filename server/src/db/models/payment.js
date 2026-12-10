@@ -19,12 +19,8 @@ module.exports = (sequelize, DataTypes) => {
                 defaultValue: 'USD',
             },
             paymentMethod: {
-                type: DataTypes.ENUM('cash', 'card'),
+                type: DataTypes.ENUM('cash'),
                 allowNull: false,
-            },
-            stripePaymentIntentId: {
-                type: DataTypes.STRING,
-                unique: true,
             },
             status: {
                 type: DataTypes.ENUM('pending', 'succeeded', 'cancelled'),

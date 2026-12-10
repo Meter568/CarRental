@@ -47,10 +47,6 @@ function RentalCarForm({ car }) {
     }, [dispatch]);
 
     const handleSubmit = async (values, { resetForm, setSubmitting }) => {
-        if (values.paymentMethod !== 'cash') {
-            toast.error('Card payment is not implemented yet.');
-            return;
-        }
         setSubmitting(true);
         try {
             const pickupTime = Date.parse(`${values.pickUpDate}T00:00:00Z`);
@@ -66,7 +62,6 @@ function RentalCarForm({ car }) {
                 locationId: Number(values.locationId),
                 pickUpDate: values.pickUpDate,
                 returnDate: values.returnDate,
-                paymentMethod: values.paymentMethod,
                 totalAmount,
             });
             toast.success('Your cash rental has been created.');
@@ -91,7 +86,7 @@ function RentalCarForm({ car }) {
         const totalPrice = rentalDays * Number(car.pricePerDay);
 
         const todayDate = getLocalDateString();
-        
+
         const maxRentalDate = car.nextRentalDate ? addDaysToDate(car.nextRentalDate, -1) : undefined;
         const minReturnDate = values.pickUpDate ? addDaysToDate(values.pickUpDate, 1) : addDaysToDate(todayDate, 1);
 
@@ -227,33 +222,11 @@ function RentalCarForm({ car }) {
                                           : error || (locations.length === 0 ? 'No locations available' : '')}
                                 </FormHelperText>
                             </FormControl>
-                            <FormControl
-                                fullWidth
-                                required
-                                error={Boolean(touched.paymentMethod && errors.paymentMethod)}
-                            >
-                                <InputLabel id="rental-payment-method-label">Payment method</InputLabel>
-                                <Select
-                                    labelId="rental-payment-method-label"
-                                    id="rental-payment-method"
-                                    name="paymentMethod"
-                                    value={values.paymentMethod}
-                                    label="Payment method"
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                >
-                                    <MenuItem value="cash">Cash</MenuItem>
-                                    <MenuItem value="card">Card</MenuItem>
-                                </Select>
-                                <FormHelperText>
-                                    {touched.paymentMethod && errors.paymentMethod ? errors.paymentMethod : ''}
-                                </FormHelperText>
-                            </FormControl>
                             <Button
                                 type="submit"
                                 variant="contained"
                                 fullWidth
-                                disabled={!values.paymentMethod || isSubmitting}
+                                disabled={isSubmitting}
                                 sx={{
                                     mt: 0.5,
                                     py: 1.25,
@@ -267,11 +240,7 @@ function RentalCarForm({ car }) {
                                     },
                                 }}
                             >
-                                {values.paymentMethod === 'cash'
-                                    ? 'Rent with cash'
-                                    : values.paymentMethod === 'card'
-                                      ? 'Continue to Stripe'
-                                      : 'Select payment method'}
+                                Rent with cash
                             </Button>
                         </Stack>
                     </Form>

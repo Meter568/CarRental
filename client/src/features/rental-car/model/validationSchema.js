@@ -37,11 +37,6 @@ export const createRentalSchema = (nextRentalDate) =>
             .integer('Select a valid pickup location')
             .positive('Select a valid pickup location')
             .required('Pickup location is required'),
-        paymentMethod: yup
-            .string()
-            .transform((value, originalValue) => (originalValue === '' ? undefined : value))
-            .oneOf(['cash', 'card'], 'Choose cash or card')
-            .required('Payment method is required'),
     });
 
 export const rentalSchema = createRentalSchema();

@@ -7,16 +7,11 @@ class RentalService {
     async createRental(userId, body) {
         const transaction = await sequelize.transaction();
 
-        const { carId, locationId, pickUpDate, returnDate, paymentMethod } = body;
+        const { carId, locationId, pickUpDate, returnDate } = body;
 
         if (!Number.isInteger(Number(carId)) || !Number.isInteger(Number(locationId))) {
             await transaction.rollback();
             throw createHttpError(400, 'Car and pickup location are required');
-        }
-
-        if (paymentMethod !== 'cash') {
-            await transaction.rollback();
-            throw createHttpError(400, 'Only cash payment is currently supported');
         }
 
         if (!pickUpDate || !returnDate) {
