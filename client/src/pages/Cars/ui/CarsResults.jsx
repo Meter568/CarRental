@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material';
+
 import SkeletonLoading from './SkeletonLoading';
 import { CarCard } from '../../../entities/cars';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
