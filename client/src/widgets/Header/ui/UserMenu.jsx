@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { Box, Button, IconButton, Menu, MenuItem, Typography } from '@mui/material';
-import LogoutIcon from '@mui/icons-material/Logout';
+import { useSelector } from 'react-redux';
+import { Box, Button, IconButton, Menu, MenuItem } from '@mui/material';
 
 import { baseUrlStatic } from '../../../shared/config';
-import { logoutUserThunk } from '../../../entities/user';
+import MenuItemLogout from '../../../features/logout/ui/MenuItemLogout';
 
 function UserMenu() {
-    const dispatch = useDispatch();
     const navigate = useNavigate();
 
     const { data, isAuthenticated, isFetching } = useSelector((state) => state.userData);
@@ -16,12 +14,6 @@ function UserMenu() {
     const [userMenuAnchor, setUserMenuAnchor] = useState(null);
 
     const handleUserMenuClose = () => setUserMenuAnchor(null);
-
-    const handleLogout = async () => {
-        handleUserMenuClose();
-        await dispatch(logoutUserThunk());
-        navigate('/');
-    };
 
     return (
         <Box
@@ -88,19 +80,10 @@ function UserMenu() {
                                 Admin Panel
                             </MenuItem>
                         )}
-                        <MenuItem
-                            onClick={handleLogout}
-                            disabled={isFetching}
-                            sx={{
-                                color: 'red',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                            }}
-                        >
-                            <Typography>{isFetching ? 'Logging out...' : 'Logout'}</Typography>{' '}
-                            <LogoutIcon fontSize="small" />
-                        </MenuItem>
+                        <MenuItemLogout
+                            isFetching={isFetching}
+                            onUserMenuClose={handleUserMenuClose}
+                        />
                     </Menu>
                 </>
             ) : (
