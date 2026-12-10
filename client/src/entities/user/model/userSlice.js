@@ -66,6 +66,14 @@ export const updateUserThunk = createAsyncThunk(
 const userSlice = createSlice({
     name: USER_SLICE_NAME,
     initialState,
+    reducers: {
+        setGuestSession: (state) => {
+            state.isInitializing = false;
+            state.isAuthenticated = false;
+            state.data = {};
+            state.error = null;
+        },
+    },
     extraReducers: (builder) => {
         builder.addCase(loginUserThunk.pending, (state) => {
             state.isFetching = true;
@@ -144,5 +152,7 @@ const userSlice = createSlice({
 });
 
 const { reducer } = userSlice;
+
+export const { setGuestSession } = userSlice.actions;
 
 export default reducer;

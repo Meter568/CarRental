@@ -2,17 +2,17 @@ import { Box, Typography } from '@mui/material';
 import { ProfileForm } from '../../../features/edit-profile';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
 
 function ProfilePage() {
     const navigate = useNavigate();
-
-    const accessToken = localStorage.getItem('accessToken');
+    const { isAuthenticated, isInitializing } = useSelector((state) => state.userData);
 
     useEffect(() => {
-        if (!accessToken) {
+        if (!isInitializing && !isAuthenticated) {
             navigate('/');
         }
-    }, [accessToken, navigate]);
+    }, [isAuthenticated, isInitializing, navigate]);
 
     return (
         <Box
