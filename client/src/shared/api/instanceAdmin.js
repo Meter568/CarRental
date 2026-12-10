@@ -114,3 +114,12 @@ export const changeRentalStatus = (id, status) => httpClientAdmin.patch(`/rental
 export const changePaymentStatus = (id, body) => httpClientAdmin.patch(`/rentals/${id}/change-payment-status`, body);
 
 export const deleteRental = (id) => httpClientAdmin.delete(`/rentals/${id}`);
+
+// Dashboard
+export const getTotalCountCars = () => httpClientAdmin.get(`/cars/count`);
+
+export const getTotalCountRentals = () => httpClientAdmin.get(`/rentals/count`);
+
+export const getTotalCountPendingRentals = () => httpClientAdmin.get(`/rentals/count-pending`);
+
+export const getTotalCountConfirmedRentals = () => httpClientAdmin.get(`/rentals/count-confirmed`);

@@ -30,7 +30,7 @@ function AdminLayout() {
     }, [data.role, isAuthenticated, isInitializing, navigate]);
 
     const links = [
-        { id: 1, name: 'Dashboard', to: '/admin-panel', icon: <DashboardOutlinedIcon fontSize="small" /> },
+        { id: 1, name: 'Dashboard', to: '/admin-panel/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
         { id: 2, name: 'Manage Users', to: '/admin-panel/users', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
         ...(data?.role === 'owner'
             ? [

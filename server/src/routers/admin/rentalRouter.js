@@ -13,4 +13,10 @@ router.route('/:id/change-payment-status').patch(rentalController.changePaymnetS
 
 router.route('/:id').delete(rentalController.deleteRental);
 
+router.route('/count').get(rentalController.getTotalCountRentals);
+
+router.route('/count-pending').get(rentalController.getTotalCountPendingRentals);
+
+router.route('/count-confirmed').get(rentalController.getTotalCountConfirmedRentals);
+
 module.exports = router;

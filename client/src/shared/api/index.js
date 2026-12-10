@@ -66,6 +66,10 @@ export {
     changeRentalStatus,
     changePaymentStatus,
     deleteRental,
+    getTotalCountCars,
+    getTotalCountRentals,
+    getTotalCountPendingRentals,
+    getTotalCountConfirmedRentals,
 } from './instanceAdmin';
 
 export { createHttpClient, errorHandler } from './createHttpClient';

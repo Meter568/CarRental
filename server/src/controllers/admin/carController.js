@@ -92,7 +92,15 @@ class CarController {
 
             res.status(200).send({ cars, total });
         } catch (error) {
-            console.log(error);
+            next(error);
+        }
+    }
+
+    async getTotalCountCars(req, res, next) {
+        try {
+            const { count } = await Car.findAndCountAll({});
+            res.status(200).send(count);
+        } catch (error) {
             next(error);
         }
     }

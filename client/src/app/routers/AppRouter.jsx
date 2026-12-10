@@ -20,6 +20,7 @@ import { CarPage } from '../../pages/Car';
 import { MyBookingsPage } from '../../pages/MyBookings';
 import { LocationsAdminPage } from '../../pages/LocationsAdmin';
 import { BookingsPage } from '../../pages/Bookings';
+import { AdminDashboardPage } from '../../pages/AdminDashboard';
 
 const router = createBrowserRouter([
     {
@@ -64,6 +65,10 @@ const router = createBrowserRouter([
         path: '/admin-panel',
         element: <AdminLayout />,
         children: [
+            {
+                path: 'dashboard',
+                element: <AdminDashboardPage />,
+            },
             {
                 path: 'users',
                 element: <AdminUsersPage />,

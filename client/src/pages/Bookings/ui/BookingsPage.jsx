@@ -15,6 +15,7 @@ import {
     Grid,
     IconButton,
     MenuItem,
+    Paper,
     Select,
     Skeleton,
     Stack,
@@ -136,9 +137,11 @@ function BookingsPage() {
                     flexDirection: { xs: 'column', lg: 'row' },
                 }}
             >
-                <Box
+                <Paper
+                    variant="outlined"
                     sx={{
-                        width: { xs: '100%', lg: 240 },
+                        p: 2,
+                        width: { xs: '100%', md: 240 },
                         flexShrink: 0,
                         borderRadius: 1,
                     }}
@@ -175,7 +178,7 @@ function BookingsPage() {
                             }}
                         />
                     </Box>
-                </Box>
+                </Paper>
                 <Box
                     sx={{
                         flex: 1,

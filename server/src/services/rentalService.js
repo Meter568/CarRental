@@ -276,6 +276,21 @@ class RentalService {
         return { total, rentals };
     }
 
+    async getTotalCountRentalsForAdmin() {
+        const { count } = await Rental.findAndCountAll({});
+        return count;
+    }
+
+    async getTotalPendingRentalsForAdmin() {
+        const { count } = await Rental.findAndCountAll({ where: { status: 'pending' } });
+        return count;
+    }
+
+    async getTotalConfirmedRentalsForAdmin() {
+        const { count } = await Rental.findAndCountAll({ where: { status: 'confirmed' } });
+        return count;
+    }
+
     async patchRentalStatus(id, body) {
         const transaction = await sequelize.transaction();
 
@@ -306,10 +321,7 @@ class RentalService {
             throw createHttpError(404, 'Payment not found');
         }
 
-        const [count] = await Payment.update(
-            { status: body.status },
-            { where: { id: existPayment.id }, transaction },
-        );
+        const [count] = await Payment.update({ status: body.status }, { where: { id: existPayment.id }, transaction });
 
         if (count === 0) {
             await transaction.rollback();

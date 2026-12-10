@@ -13,6 +13,33 @@ class RentalController {
         }
     }
 
+    async getTotalCountRentals(req, res, next) {
+        try {
+            const count = await rentalService.getTotalCountRentalsForAdmin();
+            res.status(200).send(count);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async getTotalCountPendingRentals(req, res, next) {
+        try {
+            const count = await rentalService.getTotalPendingRentalsForAdmin();
+            res.status(200).send(count);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async getTotalCountConfirmedRentals(req, res, next) {
+        try {
+            const count = await rentalService.getTotalConfirmedRentalsForAdmin();
+            res.status(200).send(count);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async changeRentalStatus(req, res, next) {
         try {
             const {
