@@ -1,50 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import toast from 'react-hot-toast';
-import {
-    Alert,
-    Box,
-    Button,
-    IconButton,
-    Paper,
-    Skeleton,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TextField,
-    Tooltip,
-    Typography,
-} from '@mui/material';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import { Alert, Box, Button, Typography } from '@mui/material';
 
-import * as API from '../../../shared/api';
 import { getBrandsThunk, setBrandCountry, setBrandTitle } from '../../../entities/brands';
 import { getCountriesForSelectThunk } from '../../../entities/countries';
 import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
 import { CreateBrandForm } from '../../../features/create-brand';
 import { EditBrandForm } from '../../../features/edit-brand';
+import Filter from './Filter';
+import SkeletonTableLoading from './SkeletonTableLoading';
+import BrandsTable from './BrandsTable';
 
 const BRANDS_PER_PAGE = 5;
 
 function BrandsPage() {
     const dispatch = useDispatch();
+
     const { brands, total, isFetching, error, title, country } = useSelector((state) => state.brandsData);
+
     const { countriesForSelect, isFetchingSelect } = useSelector((state) => state.countriesData);
 
     const [page, setPage] = useState(1);
-
-    const [pendingBrandId, setPendingBrandId] = useState(null);
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
     const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     const [selectedBrand, setSelectedBrand] = useState(null);
 
-    const getBrands = (page, result, title, country) => dispatch(getBrandsThunk({ page, result, title, country }));
+    const pageCount = Math.max(1, Math.ceil(total / BRANDS_PER_PAGE));
+    const currentPage = Math.min(page, pageCount);
+
+    const getBrands = useCallback(
+        (pageNumber, result, title, country) => dispatch(getBrandsThunk({ page: pageNumber, result, title, country })),
+        [dispatch],
+    );
 
     const handleOpenCreateForm = () => {
         if (countriesForSelect.length === 0 && !isFetchingSelect) {
@@ -70,34 +60,11 @@ function BrandsPage() {
 
     useEffect(() => {
         const timerId = setTimeout(() => {
-            getBrands(page, BRANDS_PER_PAGE, title, country);
+            getBrands(currentPage, BRANDS_PER_PAGE, title, country);
         }, 300);
 
         return () => clearTimeout(timerId);
-    }, [page, title, country]);
-
-    const pageCount = Math.max(1, Math.ceil(total / BRANDS_PER_PAGE));
-
-    useEffect(() => {
-        if (page > pageCount) {
-            setPage(pageCount);
-        }
-    }, [page, pageCount]);
-
-    const handleDelete = async (brand) => {
-        if (window.confirm(`Delete ${brand.title}`)) {
-            setPendingBrandId(brand.id);
-            try {
-                await API.deleteBrand(brand.id);
-                await getBrands(page, BRANDS_PER_PAGE, title, country);
-                toast.success('The brand deleted successfully');
-            } catch (error) {
-                toast.error(error.response.data);
-            } finally {
-                setPendingBrandId(null);
-            }
-        }
-    };
+    }, [getBrands, currentPage, title, country]);
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -142,46 +109,18 @@ function BrandsPage() {
                     flexDirection: { xs: 'column', md: 'row' },
                 }}
             >
-                <Paper
-                    variant="outlined"
-                    sx={{
-                        p: 2,
-                        width: { xs: '100%', md: 240 },
-                        flexShrink: 0,
-                        borderRadius: 1,
+                <Filter
+                    title={title}
+                    country={country}
+                    handleTitleChange={(event) => {
+                        dispatch(setBrandTitle(event.target.value));
+                        setPage(1);
                     }}
-                >
-                    <Typography
-                        variant="subtitle1"
-                        sx={{ mb: 2, fontWeight: 700 }}
-                    >
-                        Filters
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <TextField
-                            label="Title"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={title}
-                            onChange={(event) => {
-                                dispatch(setBrandTitle(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                        <TextField
-                            label="Country"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={country}
-                            onChange={(event) => {
-                                dispatch(setBrandCountry(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                    </Box>
-                </Paper>
+                    handleCountryChange={(event) => {
+                        dispatch(setBrandCountry(event.target.value));
+                        setPage(1);
+                    }}
+                />
                 <Box
                     sx={{
                         flex: 1,
@@ -193,159 +132,20 @@ function BrandsPage() {
                     }}
                 >
                     {isFetching ? (
-                        <TableContainer
-                            component={Paper}
-                            variant="outlined"
-                            sx={{
-                                width: '100%',
-                                maxWidth: '100%',
-                                overflowX: 'auto',
-                                WebkitOverflowScrolling: 'touch',
-                                borderRadius: 1,
-                            }}
-                        >
-                            <Table
-                                sx={{ minWidth: 720 }}
-                                aria-label="Loading brands"
-                            >
-                                <TableHead>
-                                    <TableRow
-                                        sx={{
-                                            bgcolor: '#f3f5f7',
-                                            '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
-                                        }}
-                                    >
-                                        <TableCell>Id</TableCell>
-                                        <TableCell>Title</TableCell>
-                                        <TableCell>Country</TableCell>
-                                        <TableCell>Created At</TableCell>
-                                        <TableCell>Updated At</TableCell>
-                                        <TableCell align="right">Delete</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {[...Array(BRANDS_PER_PAGE)].map((_, rowIndex) => (
-                                        <TableRow key={`brand-skeleton-row-${rowIndex}`}>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="text"
-                                                    width={40}
-                                                />
-                                            </TableCell>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="text"
-                                                    width={40}
-                                                />
-                                            </TableCell>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="text"
-                                                    width="70%"
-                                                    sx={{ mx: 'auto' }}
-                                                />
-                                            </TableCell>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="text"
-                                                    width="80%"
-                                                    sx={{ mx: 'auto' }}
-                                                />
-                                            </TableCell>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="text"
-                                                    width="80%"
-                                                    sx={{ mx: 'auto' }}
-                                                />
-                                            </TableCell>
-                                            <TableCell align="right">
-                                                <Skeleton
-                                                    variant="rounded"
-                                                    width={36}
-                                                    height={36}
-                                                    sx={{ ml: 'auto' }}
-                                                />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                        <SkeletonTableLoading count={BRANDS_PER_PAGE} />
                     ) : brands.length === 0 && !error ? (
                         <NotFound
                             heading={'No brands found'}
                             text={'Try changing the search query or create a new brand.'}
                         />
                     ) : brands.length === 0 ? null : (
-                        <TableContainer
-                            component={Paper}
-                            variant="outlined"
-                            sx={{
-                                width: '100%',
-                                maxWidth: '100%',
-                                overflowX: 'auto',
-                                WebkitOverflowScrolling: 'touch',
-                                borderRadius: 1,
+                        <BrandsTable
+                            brands={brands}
+                            handleOpenEditForm={handleOpenEditForm}
+                            handleUpdated={() => {
+                                getBrands(currentPage, BRANDS_PER_PAGE, title, country);
                             }}
-                        >
-                            <Table
-                                sx={{ minWidth: 720 }}
-                                aria-label="Brands"
-                            >
-                                <TableHead>
-                                    <TableRow
-                                        sx={{
-                                            bgcolor: '#f3f5f7',
-                                            '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
-                                        }}
-                                    >
-                                        <TableCell>Id</TableCell>
-                                        <TableCell>Title</TableCell>
-                                        <TableCell>Country</TableCell>
-                                        <TableCell>Created At</TableCell>
-                                        <TableCell>Updated At</TableCell>
-                                        <TableCell align="right">Delete</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody sx={{ '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                                    {brands.map((brand) => (
-                                        <TableRow
-                                            key={brand.id}
-                                            hover
-                                            sx={{ cursor: 'pointer' }}
-                                            onClick={() => handleOpenEditForm(brand)}
-                                        >
-                                            <TableCell>{brand.id}</TableCell>
-                                            <TableCell>{brand.title}</TableCell>
-                                            <TableCell>{brand.country}</TableCell>
-                                            <TableCell>{brand.createdAt}</TableCell>
-                                            <TableCell>{brand.updatedAt}</TableCell>
-                                            <TableCell
-                                                align="right"
-                                                sx={{ whiteSpace: 'nowrap' }}
-                                            >
-                                                <Tooltip title="Delete brand">
-                                                    <span>
-                                                        <IconButton
-                                                            color="error"
-                                                            aria-label={`Delete ${brand.title}`}
-                                                            disabled={pendingBrandId === brand.id}
-                                                            onClick={(event) => {
-                                                                event.stopPropagation();
-                                                                handleDelete(brand);
-                                                            }}
-                                                        >
-                                                            <DeleteOutlinedIcon />
-                                                        </IconButton>
-                                                    </span>
-                                                </Tooltip>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                        />
                     )}
                     {total > BRANDS_PER_PAGE && (
                         <CustomPagination
