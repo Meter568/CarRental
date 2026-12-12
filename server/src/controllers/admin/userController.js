@@ -55,8 +55,14 @@ class UserController {
 
             const fullName = typeof req.query.fullName === 'string' ? req.query.fullName.trim() : '';
 
+            const email = typeof req.query.email === 'string' ? req.query.email.trim() : '';
+
             const { count: total, rows: users } = await User.findAndCountAll({
-                where: { fullName: { [Sequelize.Op.iLike]: `%${fullName}%` }, role: 'user' },
+                where: {
+                    fullName: { [Sequelize.Op.iLike]: `%${fullName}%` },
+                    email: { [Sequelize.Op.iLike]: `%${email}%` },
+                    role: 'user',
+                },
                 attributes: { exclude: ['password'] },
                 raw: true,
                 limit,

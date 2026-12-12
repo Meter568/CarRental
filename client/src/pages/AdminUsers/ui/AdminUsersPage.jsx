@@ -1,123 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import toast from 'react-hot-toast';
-import {
-    Alert,
-    Avatar,
-    Box,
-    Button,
-    Checkbox,
-    IconButton,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TextField,
-    Tooltip,
-    Typography,
-} from '@mui/material';
-import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import { Alert, Box, Button, Typography } from '@mui/material';
 
-import { blockUserThunk, getUsersThunk, setFullName } from '../../../entities/users/model/usersSlice';
-import * as API from '../../../shared/api';
-import { baseUrlStatic } from '../../../shared/config';
+import { setUserFullName, setUserEmail, getUsersThunk } from '../../../entities/users';
 import { CreateUserForm } from '../../../features/create-user';
 import { EditUserForm } from '../../../features/edit-user';
 import { NotFound } from '../../../shared/ui/NotFound';
-import { TableSkeleton } from '../../../shared/ui/TableSkeleton';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
+import SkeletonAdminUsersTableLoading from './SkeletonAdminUsersTableLoading';
+import AdminUsersFilter from './AdminUsersFilter';
+import AdminUsersTable from './AdminUsersTable';
 
 const USERS_PER_PAGE = 5;
 
 function AdminUsersPage() {
     const dispatch = useDispatch();
-    const { users, total, isFetching, error, fullName } = useSelector((state) => state.usersData);
+    const { users, total, isFetching, error, fullName, email } = useSelector((state) => state.usersData);
     const role = useSelector((state) => state.userData.data?.role);
 
     const [page, setPage] = useState(1);
-    const [pendingUserId, setPendingUserId] = useState(null);
 
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
     const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     const [selectedUser, setSelectedUser] = useState(null);
 
+    const pageCount = Math.max(1, Math.ceil(total / USERS_PER_PAGE));
+    const currentPage = Math.min(page, pageCount);
+
+    const getUsers = useCallback(
+        (pageNumber, result, fullName, email) => dispatch(getUsersThunk({ page: pageNumber, result, fullName, email })),
+        [dispatch],
+    );
+
     useEffect(() => {
         const timerId = setTimeout(() => {
-            dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
+            getUsers(currentPage, USERS_PER_PAGE, fullName, email);
         }, 300);
         return () => clearTimeout(timerId);
-    }, [dispatch, page, fullName]);
-
-    const pageCount = Math.max(1, Math.ceil(total / USERS_PER_PAGE));
-
-    useEffect(() => {
-        if (page > pageCount) {
-            setPage(pageCount);
-        }
-    }, [page, pageCount]);
-
-    const blockUser = async (id, isBlocked) => {
-        try {
-            dispatch(blockUserThunk({ id, isBlocked }));
-            if (isBlocked) {
-                toast.success(`The selected user has been blocked.`);
-            } else {
-                toast.success(`The selected user has been unblocked.`);
-            }
-        } catch (error) {
-            toast.error(error.message || 'Failed to ban the selected user');
-        }
-    };
-
-    const runUserAction = async (userId, action, successMessage) => {
-        setPendingUserId(userId);
-
-        try {
-            await action();
-            await dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName })).unwrap();
-            toast.success(successMessage);
-        } catch (requestError) {
-            toast.error(
-                requestError.response?.data?.[0]?.message ||
-                    requestError.response?.data?.message ||
-                    requestError.message ||
-                    String(requestError) ||
-                    'Could not update user',
-            );
-        } finally {
-            setPendingUserId(null);
-        }
-    };
-
-    const handleMakeUserAdmin = async (id) => {
-        runUserAction(id, () => API.makeUserAdmin(id), 'The selected user was granted the administrator role.');
-    };
-
-    const handleDelete = (user) => {
-        if (window.confirm(`Delete ${user.fullName}?`)) {
-            runUserAction(user.id, () => API.deleteUser(user.id), 'User deleted successfully.');
-        }
-    };
+    }, [getUsers, currentPage, fullName, email]);
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5">Users</Typography>
-                <TextField
-                    label="Search user"
-                    variant="outlined"
-                    size="small"
-                    value={fullName}
-                    onChange={(event) => {
-                        dispatch(setFullName(event.target.value));
-                        setPage(1);
-                    }}
-                />
                 <Button
                     variant="contained"
                     onClick={() => setIsOpenCreateForm(true)}
@@ -133,7 +59,7 @@ function AdminUsersPage() {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={() => dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }))}
+                            onClick={() => getUsers(currentPage, USERS_PER_PAGE, fullName, email)}
                         >
                             Retry
                         </Button>
@@ -142,167 +68,72 @@ function AdminUsersPage() {
                     {error}
                 </Alert>
             )}
-            {isFetching ? (
-                <TableContainer
-                    component={Paper}
-                    variant="outlined"
-                    sx={{ borderRadius: 1 }}
+            <Box
+                sx={{
+                    display: 'flex',
+                    flex: 1,
+                    minHeight: 0,
+                    gap: 2,
+                    alignItems: 'flex-start',
+                    flexDirection: { xs: 'column', lg: 'row' },
+                }}
+            >
+                <AdminUsersFilter
+                    fullName={fullName}
+                    email={email}
+                    handleFullNameChange={(event) => {
+                        dispatch(setUserFullName(event.target.value));
+                        setPage(1);
+                    }}
+                    handleEmailChange={(event) => {
+                        dispatch(setUserEmail(event.target.value));
+                        setPage(1);
+                    }}
+                />
+                <Box
+                    sx={{
+                        flex: 1,
+                        width: '100%',
+                        minHeight: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignSelf: 'stretch',
+                    }}
                 >
-                    <Table
-                        sx={{ minWidth: 720 }}
-                        aria-label="Loading users"
-                    >
-                        <TableHead>
-                            <TableRow sx={{ bgcolor: '#f3f5f7', '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                                {[
-                                    'Blocked',
-                                    'Name',
-                                    'Image',
-                                    'Email',
-                                    'Phone',
-                                    'Age',
-                                    'Sex',
-                                    'Created At',
-                                    'Updated At',
-                                    'Actions',
-                                ].map((column) => (
-                                    <TableCell
-                                        key={column}
-                                        sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
-                                    >
-                                        {column}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        </TableHead>
-                        <TableSkeleton
-                            count={USERS_PER_PAGE}
-                            columnCount={9}
+                    {isFetching ? (
+                        <SkeletonAdminUsersTableLoading count={USERS_PER_PAGE} />
+                    ) : users.length === 0 && !error ? (
+                        <NotFound
+                            heading={'No users found'}
+                            text={'Try changing the search query or create a new user.'}
                         />
-                    </Table>
-                </TableContainer>
-            ) : users.length === 0 && !error ? (
-                <NotFound
-                    heading={'No users found'}
-                    text={'Try changing the search query or create a new user.'}
-                />
-            ) : users.length === 0 ? null : (
-                <TableContainer
-                    component={Paper}
-                    variant="outlined"
-                    sx={{ borderRadius: 1 }}
-                >
-                    <Table
-                        sx={{ minWidth: 720 }}
-                        aria-label="Users"
-                    >
-                        <TableHead>
-                            <TableRow sx={{ bgcolor: '#f3f5f7', '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                                <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Blocked</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Image</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Phone</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Age</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Sex</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Created At</TableCell>
-                                <TableCell sx={{ fontWeight: 700 }}>Updated At</TableCell>
-                                <TableCell
-                                    align="right"
-                                    sx={{ fontWeight: 700 }}
-                                >
-                                    Actions
-                                </TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody sx={{ '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                            {users.map((user) => (
-                                <TableRow
-                                    key={user.id}
-                                    hover
-                                    onClick={() => {
-                                        setSelectedUser(user);
-                                        setIsOpenEditForm(true);
-                                    }}
-                                    sx={{ cursor: 'pointer' }}
-                                >
-                                    <TableCell onClick={(event) => event.stopPropagation()}>
-                                        <Checkbox
-                                            checked={Boolean(user.isBlocked)}
-                                            disabled={pendingUserId === user.id}
-                                            onChange={(event) => blockUser(user.id, event.target.checked)}
-                                        />
-                                    </TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                        {user.fullName}
-                                    </TableCell>
-                                    <TableCell>
-                                        <Avatar
-                                            src={user?.image ? `${baseUrlStatic}/users/${user.image}` : undefined}
-                                            alt={user?.fullName || 'Someone User'}
-                                            sx={{ width: 80, height: 80, bgcolor: '#133958' }}
-                                        />
-                                    </TableCell>
-                                    <TableCell>{user.email}</TableCell>
-                                    <TableCell>{user.phone}</TableCell>
-                                    <TableCell>{user.age}</TableCell>
-                                    <TableCell sx={{ textTransform: 'capitalize' }}>{user.sex}</TableCell>
-                                    <TableCell>{user.createdAt}</TableCell>
-                                    <TableCell>{user.updatedAt}</TableCell>
-                                    <TableCell
-                                        align="right"
-                                        sx={{ whiteSpace: 'nowrap' }}
-                                    >
-                                        {role === 'owner' && (
-                                            <Button
-                                                size="small"
-                                                startIcon={<AdminPanelSettingsOutlinedIcon />}
-                                                disabled={pendingUserId === user.id}
-                                                onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    handleMakeUserAdmin(user.id);
-                                                }}
-                                                sx={{ mr: 1 }}
-                                            >
-                                                Make admin
-                                            </Button>
-                                        )}
-                                        <Tooltip title="Delete user">
-                                            <span>
-                                                <IconButton
-                                                    color="error"
-                                                    aria-label={`Delete ${user.fullName}`}
-                                                    disabled={pendingUserId === user.id}
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        handleDelete(user);
-                                                    }}
-                                                >
-                                                    <DeleteOutlinedIcon />
-                                                </IconButton>
-                                            </span>
-                                        </Tooltip>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            )}
-            {total > USERS_PER_PAGE && (
-                <CustomPagination
-                    pageCount={pageCount}
-                    page={page}
-                    setPage={setPage}
-                    isFetching={isFetching}
-                    aria_label={'Users pagination'}
-                />
-            )}
+                    ) : users.length === 0 ? null : (
+                        <AdminUsersTable
+                            users={users}
+                            role={role}
+                            setSelectedUser={setSelectedUser}
+                            setIsOpenEditForm={setIsOpenEditForm}
+                            handleUpdated={() => {
+                                getUsers(currentPage, USERS_PER_PAGE, fullName, email);
+                            }}
+                        />
+                    )}
+                    {total > USERS_PER_PAGE && (
+                        <CustomPagination
+                            pageCount={pageCount}
+                            page={currentPage}
+                            setPage={setPage}
+                            isFetching={isFetching}
+                            aria_label={'Users pagination'}
+                        />
+                    )}
+                </Box>
+            </Box>
             {isOpenCreateForm && (
                 <CreateUserForm
                     onClose={() => {
                         setIsOpenCreateForm(false);
-                        dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
+                        getUsers(currentPage, USERS_PER_PAGE, fullName, email);
                     }}
                 />
             )}
@@ -310,7 +141,7 @@ function AdminUsersPage() {
                 <EditUserForm
                     values={selectedUser}
                     onUpdated={() => {
-                        dispatch(getUsersThunk({ page, result: USERS_PER_PAGE, fullName }));
+                        getUsers(currentPage, USERS_PER_PAGE, fullName, email);
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);

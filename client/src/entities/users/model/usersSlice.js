@@ -9,19 +9,21 @@ const initialState = {
     isFetching: false,
     error: null,
     fullName: '',
+    email: '',
 };
 
 export const getUsersThunk = createAsyncThunk(
     `${USERS_SLICE_NAME}/getUsers`,
-    async ({ page = 1, result = 5, fullName = '' } = {}, { rejectWithValue }) => {
+    async ({ page = 1, result = 5, fullName = '', email = '' } = {}, { rejectWithValue }) => {
         try {
             const params = { page, result };
             if (fullName.trim()) params.fullName = fullName.trim();
+            if (email.trim()) params.email = email.trim();
 
             const { data } = await API.getUsers(params);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not get users');
+            return rejectWithValue(error.message || 'Can not get users');
         }
     },
 );
@@ -33,19 +35,7 @@ export const blockUserThunk = createAsyncThunk(
             const { data } = await API.setUserBlocked(payload.id, payload.isBlocked);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not block the selected user');
-        }
-    },
-);
-
-export const createUserThunk = createAsyncThunk(
-    `${USERS_SLICE_NAME}/createUser`,
-    async (payload, { rejectWithValue }) => {
-        try {
-            const { data } = await API.createUser(payload);
-            return data;
-        } catch (error) {
-            return rejectWithValue(error.message || 'Can not create user');
+            return rejectWithValue(error.message || 'Can not block the selected user');
         }
     },
 );
@@ -62,71 +52,54 @@ export const updateUserThunk = createAsyncThunk(
     },
 );
 
+const setFetching = (state) => {
+    state.isFetching = true;
+    state.error = null;
+};
+
+const setError = (state, { payload }) => {
+    state.isFetching = false;
+    state.error = payload;
+};
+
 const usersSlice = createSlice({
     name: USERS_SLICE_NAME,
     initialState,
     reducers: {
-        setFullName(state, { payload }) {
+        setUserFullName(state, { payload }) {
             state.fullName = payload;
+        },
+        setUserEmail(state, { payload }) {
+            state.email = payload;
         },
     },
     extraReducers: (builder) => {
-        builder.addCase(getUsersThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
+        builder.addCase(getUsersThunk.pending, setFetching);
         builder.addCase(getUsersThunk.fulfilled, (state, { payload }) => {
             state.isFetching = false;
             state.users = payload.users;
             state.total = payload.total;
         });
-        builder.addCase(getUsersThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
+        builder.addCase(getUsersThunk.rejected, setError);
 
-        builder.addCase(blockUserThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
+        builder.addCase(blockUserThunk.pending, setFetching);
         builder.addCase(blockUserThunk.fulfilled, (state, { payload }) => {
             state.users = state.users.map((u) => (u.id === payload.id ? { ...u, isBlocked: payload.isBlocked } : u));
             state.isFetching = false;
         });
-        builder.addCase(blockUserThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
+        builder.addCase(blockUserThunk.rejected, setError);
 
-        builder.addCase(createUserThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
-        builder.addCase(createUserThunk.fulfilled, (state) => {
-            state.isFetching = false;
-        });
-        builder.addCase(createUserThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
-
-        builder.addCase(updateUserThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
+        builder.addCase(updateUserThunk.pending, setFetching);
         builder.addCase(updateUserThunk.fulfilled, (state, { payload }) => {
             state.users = state.users.map((u) => (u.id === payload.id ? payload : u));
             state.isFetching = false;
         });
-        builder.addCase(updateUserThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
+        builder.addCase(updateUserThunk.rejected, setError);
     },
 });
 
 const { reducer, actions } = usersSlice;
 
-export const { setFullName } = actions;
+export const { setUserFullName, setUserEmail } = actions;
 
 export default reducer;

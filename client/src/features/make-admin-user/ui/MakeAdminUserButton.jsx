@@ -1,5 +1,5 @@
-import { Button } from '@mui/material';
 import toast from 'react-hot-toast';
+import { Button } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 
 import * as API from '../../../shared/api';

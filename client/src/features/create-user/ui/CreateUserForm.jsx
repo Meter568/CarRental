@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Form, Formik } from 'formik';
-import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
@@ -24,13 +23,11 @@ import {
     Typography,
 } from '@mui/material';
 
-import { createUserThunk } from '../../../entities/users/model/usersSlice';
+import * as API from '../../../shared/api';
 import { initialValues } from '../model/initialValues';
 import { profileSchema } from '../model/validationSchema';
 
 function CreateUserForm({ onClose }) {
-    const dispatch = useDispatch();
-    
     const fileInputRef = useRef(null);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -65,7 +62,7 @@ function CreateUserForm({ onClose }) {
                 }
             });
 
-            await dispatch(createUserThunk(formData)).unwrap();
+            await API.createUser(formData);
             toast.success('User created');
             resetForm();
             onClose();
