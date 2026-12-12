@@ -1,0 +1,1 @@
+export { default as UpdateStatusRental } from './ui/UpdateStatusRental';
