@@ -1,5 +1,6 @@
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
-import DeleteTransmissionButton from '../../../features/delete-transmission/ui/DeleteTransmissionButton';
+
+import { DeleteTransmissionButton } from '../../../features/delete-transmission';
 
 function TransmissionsTable({ transmissions, setSelectedTransmission, setIsOpenEditForm, handleUpdated }) {
     return (

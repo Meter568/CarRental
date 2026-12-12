@@ -1,5 +1,6 @@
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
-import DeleteEngineButton from '../../../features/delete-engine/ui/DeleteEngineButton';
+
+import { DeleteEngineButton } from '../../../features/delete-engine';
 
 function EnginesTable({ engines, setSelectedEngine, setIsOpenEditForm, handleUpdated }) {
     return (
