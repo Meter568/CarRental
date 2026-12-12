@@ -9,19 +9,21 @@ const initialState = {
     isFetching: false,
     error: null,
     fullName: '',
+    email: '',
 };
 
 export const getAdminsThunk = createAsyncThunk(
     `${ADMINS_SLICE_NAME}/getAdmins`,
-    async ({ page = 1, result = 5, fullName = '' } = {}, { rejectWithValue }) => {
+    async ({ page = 1, result = 5, fullName = '', email = '' } = {}, { rejectWithValue }) => {
         try {
             const params = { page, result };
             if (fullName.trim()) params.fullName = fullName.trim();
+            if (email.trim()) params.email = email.trim();
 
-            const { data } = await API.getAdmins({ page, result, fullName });
+            const { data } = await API.getAdmins(params);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not get admins');
+            return rejectWithValue(error.message || 'Can not get admins');
         }
     },
 );
@@ -33,19 +35,7 @@ export const blockAdminThunk = createAsyncThunk(
             const { data } = await API.setAdminBlocked(payload.id, payload.isBlocked);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not block the selected admin');
-        }
-    },
-);
-
-export const createAdminThunk = createAsyncThunk(
-    `${ADMINS_SLICE_NAME}/createAdmin`,
-    async (payload, { rejectWithValue }) => {
-        try {
-            const { data } = await API.createAdmin(payload);
-            return data;
-        } catch (error) {
-            return rejectWithValue(error.message || 'Can not create admin');
+            return rejectWithValue(error.message || 'Can not block the selected admin');
         }
     },
 );
@@ -62,71 +52,54 @@ export const updateAdminThunk = createAsyncThunk(
     },
 );
 
+const setFetching = (state) => {
+    state.isFetching = true;
+    state.error = null;
+};
+
+const setError = (state, { payload }) => {
+    state.isFetching = false;
+    state.error = payload;
+};
+
 const adminsSlice = createSlice({
     name: ADMINS_SLICE_NAME,
     initialState,
     reducers: {
-        setFullName(state, { payload }) {
+        setAdminFullName(state, { payload }) {
             state.fullName = payload;
+        },
+        setAdminEmail(state, { payload }) {
+            state.email = payload;
         },
     },
     extraReducers: (builder) => {
-        builder.addCase(getAdminsThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
+        builder.addCase(getAdminsThunk.pending, setFetching);
         builder.addCase(getAdminsThunk.fulfilled, (state, { payload }) => {
             state.isFetching = false;
             state.admins = payload.admins;
             state.total = payload.total;
         });
-        builder.addCase(getAdminsThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
+        builder.addCase(getAdminsThunk.rejected, setError);
 
-        builder.addCase(blockAdminThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
+        builder.addCase(blockAdminThunk.pending, setFetching);
         builder.addCase(blockAdminThunk.fulfilled, (state, { payload }) => {
             state.admins = state.admins.map((a) => (a.id === payload.id ? { ...a, isBlocked: payload.isBlocked } : a));
             state.isFetching = false;
         });
-        builder.addCase(blockAdminThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
+        builder.addCase(blockAdminThunk.rejected, setError);
 
-        builder.addCase(createAdminThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
-        builder.addCase(createAdminThunk.fulfilled, (state) => {
-            state.isFetching = false;
-        });
-        builder.addCase(createAdminThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
-
-        builder.addCase(updateAdminThunk.pending, (state) => {
-            state.isFetching = true;
-            state.error = null;
-        });
+        builder.addCase(updateAdminThunk.pending, setFetching);
         builder.addCase(updateAdminThunk.fulfilled, (state, { payload }) => {
             state.admins = state.admins.map((a) => (a.id === payload.id ? payload : a));
             state.isFetching = false;
         });
-        builder.addCase(updateAdminThunk.rejected, (state, { payload }) => {
-            state.isFetching = false;
-            state.error = payload;
-        });
+        builder.addCase(updateAdminThunk.rejected, setError);
     },
 });
 
 const { reducer, actions } = adminsSlice;
 
-export const { setFullName } = actions;
+export const { setAdminFullName, setAdminEmail } = actions;
 
 export default reducer;

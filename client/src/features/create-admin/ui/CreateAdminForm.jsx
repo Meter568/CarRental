@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useDispatch } from 'react-redux';
-import { createAdminThunk } from '../../../entities/admins/model/adminsSlice';
 import { Form, Formik } from 'formik';
 import {
     Avatar,
@@ -24,12 +22,11 @@ import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import { Stack } from '@mui/system';
-import { initialValues } from '../model/initialValues';
-import { profileSchema } from '../model/validationSchema';
+
+import * as API from '../../../shared/api';
+import { initialValues, createAdminSchema } from '../../../entities/admins';
 
 function CreateAdminForm({ onClose }) {
-    const dispatch = useDispatch();
-
     const fileInputRef = useRef(null);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,7 +61,7 @@ function CreateAdminForm({ onClose }) {
                 }
             });
 
-            await dispatch(createAdminThunk(formData)).unwrap();
+            await API.createAdmin(formData);
             toast.success('Admin created');
             resetForm();
             onClose();
@@ -299,7 +296,7 @@ function CreateAdminForm({ onClose }) {
         >
             <Formik
                 initialValues={initialValues}
-                validationSchema={profileSchema}
+                validationSchema={createAdminSchema}
                 onSubmit={handleSubmit}
             >
                 {renderForm}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
+import { Form, Formik } from 'formik';
 import {
     Avatar,
     Box,
@@ -19,14 +20,11 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { Form, Formik } from 'formik';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 
-import { initialValues } from '../model/initialValues';
-import { profileSchema } from '../model/validationSchema';
-import { updateAdminThunk } from '../../../entities/admins/model/adminsSlice';
+import { initialValues, editAdminSchema, updateAdminThunk } from '../../../entities/admins';
 import { baseUrlStatic } from '../../../shared/config';
 
 function EditAdminForm({ values, onUpdated, onClose }) {
@@ -328,7 +326,7 @@ function EditAdminForm({ values, onUpdated, onClose }) {
         >
             <Formik
                 initialValues={defaultValues}
-                validationSchema={profileSchema}
+                validationSchema={editAdminSchema}
                 onSubmit={handleSubmit}
             >
                 {renderForm}

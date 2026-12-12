@@ -55,8 +55,14 @@ class AdminController {
 
             const fullName = typeof req.query.fullName === 'string' ? req.query.fullName.trim() : '';
 
+            const email = typeof req.query.email === 'string' ? req.query.email.trim() : '';
+
             const { count: total, rows: admins } = await User.findAndCountAll({
-                where: { fullName: { [Sequelize.Op.iLike]: `%${fullName}%` }, role: 'admin' },
+                where: {
+                    fullName: { [Sequelize.Op.iLike]: `%${fullName}%` },
+                    email: { [Sequelize.Op.iLike]: `%${email}%` },
+                    role: 'admin',
+                },
                 attributes: { exclude: ['password'] },
                 raw: true,
                 limit,
