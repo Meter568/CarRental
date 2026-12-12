@@ -1,21 +1,15 @@
 import { Paper, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 
-function SkeletonTableLoading({ count }) {
+function SkeletonEnginesTableLoading({ count }) {
     return (
         <TableContainer
             component={Paper}
             variant="outlined"
-            sx={{
-                width: '100%',
-                maxWidth: '100%',
-                overflowX: 'auto',
-                WebkitOverflowScrolling: 'touch',
-                borderRadius: 1,
-            }}
+            sx={{ borderRadius: 1 }}
         >
             <Table
                 sx={{ minWidth: 720 }}
-                aria-label="Loading brands"
+                aria-label="Loading countries"
             >
                 <TableHead>
                     <TableRow
@@ -26,7 +20,6 @@ function SkeletonTableLoading({ count }) {
                     >
                         <TableCell>Id</TableCell>
                         <TableCell>Title</TableCell>
-                        <TableCell>Country</TableCell>
                         <TableCell>Created At</TableCell>
                         <TableCell>Updated At</TableCell>
                         <TableCell align="right">Delete</TableCell>
@@ -34,13 +27,7 @@ function SkeletonTableLoading({ count }) {
                 </TableHead>
                 <TableBody>
                     {[...Array(count)].map((_, rowIndex) => (
-                        <TableRow key={`brand-skeleton-row-${rowIndex}`}>
-                            <TableCell>
-                                <Skeleton
-                                    variant="text"
-                                    width={40}
-                                />
-                            </TableCell>
+                        <TableRow key={`engine-skeleton-row-${rowIndex}`}>
                             <TableCell>
                                 <Skeleton
                                     variant="text"
@@ -84,4 +71,4 @@ function SkeletonTableLoading({ count }) {
     );
 }
 
-export default SkeletonTableLoading;
+export default SkeletonEnginesTableLoading;

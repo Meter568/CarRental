@@ -1,6 +1,6 @@
 import { Box, Paper, TextField, Typography } from '@mui/material';
 
-function Filter({ title, country, handleTitleChange, handleCountryChange }) {
+function CountriesFilter({ title, handleTitleChange }) {
     return (
         <Paper
             variant="outlined"
@@ -26,17 +26,9 @@ function Filter({ title, country, handleTitleChange, handleCountryChange }) {
                     value={title}
                     onChange={handleTitleChange}
                 />
-                <TextField
-                    label="Country"
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    value={country}
-                    onChange={handleCountryChange}
-                />
             </Box>
         </Paper>
     );
 }
 
-export default Filter;
+export default CountriesFilter;

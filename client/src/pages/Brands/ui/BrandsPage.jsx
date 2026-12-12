@@ -8,8 +8,8 @@ import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
 import { CreateBrandForm } from '../../../features/create-brand';
 import { EditBrandForm } from '../../../features/edit-brand';
-import Filter from './Filter';
-import SkeletonTableLoading from './SkeletonTableLoading';
+import BrandsFilter from './BrandsFilter';
+import SkeletonBrandsTableLoading from './SkeletonBrandsTableLoading';
 import BrandsTable from './BrandsTable';
 
 const BRANDS_PER_PAGE = 5;
@@ -90,7 +90,7 @@ function BrandsPage() {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={() => getBrands(page, BRANDS_PER_PAGE, title, country)}
+                            onClick={() => getBrands(currentPage, BRANDS_PER_PAGE, title, country)}
                         >
                             Retry
                         </Button>
@@ -109,7 +109,7 @@ function BrandsPage() {
                     flexDirection: { xs: 'column', md: 'row' },
                 }}
             >
-                <Filter
+                <BrandsFilter
                     title={title}
                     country={country}
                     handleTitleChange={(event) => {
@@ -132,7 +132,7 @@ function BrandsPage() {
                     }}
                 >
                     {isFetching ? (
-                        <SkeletonTableLoading count={BRANDS_PER_PAGE} />
+                        <SkeletonBrandsTableLoading count={BRANDS_PER_PAGE} />
                     ) : brands.length === 0 && !error ? (
                         <NotFound
                             heading={'No brands found'}
@@ -150,7 +150,7 @@ function BrandsPage() {
                     {total > BRANDS_PER_PAGE && (
                         <CustomPagination
                             pageCount={pageCount}
-                            page={page}
+                            page={currentPage}
                             setPage={setPage}
                             isFetching={isFetching}
                             aria_label={'Brands pagination'}
@@ -164,7 +164,7 @@ function BrandsPage() {
                     isLoadingCountries={isFetchingSelect}
                     onClose={() => {
                         setIsOpenCreateForm(false);
-                        getBrands(page, BRANDS_PER_PAGE, title, country);
+                        getBrands(currentPage, BRANDS_PER_PAGE, title, country);
                     }}
                 />
             )}
@@ -174,7 +174,7 @@ function BrandsPage() {
                     countries={countriesForSelect}
                     isLoadingCountries={isFetchingSelect}
                     onUpdated={() => {
-                        getBrands(page, BRANDS_PER_PAGE, title, country);
+                        getBrands(currentPage, BRANDS_PER_PAGE, title, country);
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);

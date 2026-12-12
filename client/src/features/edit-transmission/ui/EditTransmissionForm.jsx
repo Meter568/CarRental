@@ -28,13 +28,13 @@ function EditTransmissionForm({ values, onUpdated, onClose }) {
         setIsSubmitting(true);
         try {
             const { id, ...body } = values;
-            await dispatch(updateTransmissionThunk({ id, body }));
+            await dispatch(updateTransmissionThunk({ id, body })).unwrap();
             toast.success('Transmission updated');
             resetForm();
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response.data);
+            toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update transmission');
         } finally {
             setIsSubmitting(false);
         }

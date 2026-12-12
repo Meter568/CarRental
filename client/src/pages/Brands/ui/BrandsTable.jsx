@@ -1,4 +1,5 @@
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+
 import { DeleteBrandButton } from '../../../features/delete-brand';
 
 function BrandsTable({ brands, handleOpenEditForm, handleUpdated }) {

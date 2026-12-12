@@ -46,7 +46,7 @@ export const updateEngineThunk = createAsyncThunk(
             const { data } = await API.updateEngine(id, body);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );

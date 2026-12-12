@@ -81,7 +81,7 @@ function CreateCarForm({
             resetForm();
             onClose();
         } catch (error) {
-            toast.error(error.response?.data.message || error.message || 'Failed to create car');
+            toast.error(error.message || 'Failed to create car');
         } finally {
             setIsSubmitting(false);
         }

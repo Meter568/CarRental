@@ -30,7 +30,7 @@ export const updateLocationThunk = createAsyncThunk(
             const { data } = await API.updateLocation(id, body);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data[0].message);
+            return rejectWithValue(error.message);
         }
     },
 );

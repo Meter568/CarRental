@@ -7,8 +7,8 @@ import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
 import { CreateCountryForm } from '../../../features/create-country';
 import { EditCountryForm } from '../../../features/edit-country';
-import Filter from './Filter';
-import SkeletonTableLoading from './SkeletonTableLoading';
+import CountriesFilter from './CountriesFilter';
+import SkeletonCountriesTableLoading from './SkeletonCountriesTableLoading';
 import CountriesTable from './CountriesTable';
 
 const COUNTRIES_PER_PAGE = 5;
@@ -61,7 +61,7 @@ function CountriesPage() {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={() => getCountries(page, COUNTRIES_PER_PAGE, title)}
+                            onClick={() => getCountries(currentPage, COUNTRIES_PER_PAGE, title)}
                         >
                             Retry
                         </Button>
@@ -80,7 +80,7 @@ function CountriesPage() {
                     flexDirection: { xs: 'column', md: 'row' },
                 }}
             >
-                <Filter
+                <CountriesFilter
                     title={title}
                     handleTitleChange={(event) => {
                         dispatch(setCountryTitle(event.target.value));
@@ -98,7 +98,7 @@ function CountriesPage() {
                     }}
                 >
                     {isFetching ? (
-                        <SkeletonTableLoading count={COUNTRIES_PER_PAGE} />
+                        <SkeletonCountriesTableLoading count={COUNTRIES_PER_PAGE} />
                     ) : countries.length === 0 && !error ? (
                         <NotFound
                             heading={'No countries found'}
@@ -129,7 +129,7 @@ function CountriesPage() {
                 <CreateCountryForm
                     onClose={() => {
                         setIsOpenCreateForm(false);
-                        getCountries(page, COUNTRIES_PER_PAGE, title);
+                        getCountries(currentPage, COUNTRIES_PER_PAGE, title);
                     }}
                 />
             )}
@@ -137,7 +137,7 @@ function CountriesPage() {
                 <EditCountryForm
                     values={selectedCountry}
                     onUpdated={() => {
-                        getCountries(page, COUNTRIES_PER_PAGE, title);
+                        getCountries(currentPage, COUNTRIES_PER_PAGE, title);
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
+import toast from 'react-hot-toast';
 import { Form, Formik } from 'formik';
 import {
     Box,
@@ -19,9 +20,7 @@ import {
 } from '@mui/material';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 
-import { initialValues, brandSchema } from '../../../entities/brands';
-import { updateBrandThunk } from '../../../entities/brands';
-import toast from 'react-hot-toast';
+import { initialValues, brandSchema, updateBrandThunk } from '../../../entities/brands';
 
 function EditBrandForm({ values, countries, isLoadingCountries, onUpdated, onClose }) {
     const dispatch = useDispatch();
@@ -33,7 +32,7 @@ function EditBrandForm({ values, countries, isLoadingCountries, onUpdated, onClo
     const defaultValues = {
         ...initialValues,
         ...values,
-        countryId: countryId == null ? '' : String(countryId),
+        countryId: countryId === null ? '' : String(countryId),
     };
 
     const handleSubmit = async (values, { resetForm }) => {
@@ -51,7 +50,9 @@ function EditBrandForm({ values, countries, isLoadingCountries, onUpdated, onClo
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response.data);
+            toast.error(
+                typeof error === 'string' ? error : error?.message || 'Failed to update brand',
+            );
         } finally {
             setIsSubmitting(false);
         }

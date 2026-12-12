@@ -28,7 +28,7 @@ function CreateEngineForm({ onClose }) {
             resetForm();
             onClose();
         } catch (error) {
-            toast.error(error.response.data.message);
+            toast.error(error.message || 'Failed to create engine');
         } finally {
             setIsSubmitting(false);
         }

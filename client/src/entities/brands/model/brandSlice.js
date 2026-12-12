@@ -47,7 +47,7 @@ export const updateBrandThunk = createAsyncThunk(
             const { data } = await API.updateBrand(id, body);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );

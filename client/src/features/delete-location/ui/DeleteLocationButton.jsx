@@ -27,7 +27,7 @@ function DeleteLocationButton({ location, onUpdated }) {
             <span>
                 <IconButton
                     color="error"
-                    aria-label={`Delete ${location.title}`}
+                    aria-label={`Delete ${location.city} ${location.street} ${location.buildingNumber}`}
                     disabled={pendingLocationId === location.id}
                     onClick={(event) => {
                         event.stopPropagation();

@@ -28,7 +28,7 @@ function CreateTransmissionForm({ onClose }) {
             resetForm();
             onClose();
         } catch (error) {
-            toast.error(error.response.data);
+            toast.error(error.message || 'Failed to create transmission');
         } finally {
             setIsSubmitting(false);
         }

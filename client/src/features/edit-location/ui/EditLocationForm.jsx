@@ -28,13 +28,13 @@ function EditLocationForm({ values, onUpdated, onClose }) {
         setIsSubmitting(true);
         try {
             const { id, ...body } = values;
-            await dispatch(updateLocationThunk({ id, body }));
+            await dispatch(updateLocationThunk({ id, body })).unwrap();
             toast.success('Location updated');
             resetForm();
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.message);
+            toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update location');
         } finally {
             setIsSubmitting(false);
         }
@@ -45,19 +45,19 @@ function EditLocationForm({ values, onUpdated, onClose }) {
             <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                 <Box>
                     <Typography
-                        id="create-engine-title"
+                        id="edit-location-title"
                         variant="h6"
                         component="h6"
                         sx={{ fontWeight: 700 }}
                     >
-                        Add engine
+                        Edit location
                     </Typography>
                     <Typography
                         variant="body2"
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        Enter title for the new engine
+                        Update address details
                     </Typography>
                 </Box>
                 <IconButton

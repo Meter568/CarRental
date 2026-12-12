@@ -46,7 +46,7 @@ export const updateTypeThunk = createAsyncThunk(
             const { data } = await API.updateType(id, formData);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );

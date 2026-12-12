@@ -69,7 +69,7 @@ function CreateAdminForm({ onClose }) {
             resetForm();
             onClose();
         } catch (error) {
-            toast.error(typeof error === 'string' ? error : 'Could not create admin');
+            toast.error(typeof error === 'string' ? error : error?.message || 'Could not create admin');
         } finally {
             setIsSubmitting(false);
         }

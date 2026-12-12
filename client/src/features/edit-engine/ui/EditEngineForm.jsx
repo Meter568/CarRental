@@ -28,13 +28,13 @@ function EditEngineForm({ values, onUpdated, onClose }) {
         setIsSubmitting(true);
         try {
             const { id, ...body } = values;
-            await dispatch(updateEngineThunk({ id, body }));
+            await dispatch(updateEngineThunk({ id, body })).unwrap();
             toast.success('Engine updated');
             resetForm();
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response.data);
+            toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update engine');
         } finally {
             setIsSubmitting(false);
         }
@@ -45,7 +45,7 @@ function EditEngineForm({ values, onUpdated, onClose }) {
             <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                 <Box>
                     <Typography
-                        id="create-country-title"
+                        id="edit-engine-title"
                         variant="h6"
                         component="h6"
                         sx={{ fontWeight: 700 }}
@@ -57,7 +57,7 @@ function EditEngineForm({ values, onUpdated, onClose }) {
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        Enter title fro the new engine
+                        Update the engine title
                     </Typography>
                 </Box>
                 <IconButton
@@ -95,7 +95,7 @@ function EditEngineForm({ values, onUpdated, onClose }) {
                     variant="contained"
                     disabled={!dirty || !isValid || isSubmitting}
                 >
-                    {isSubmitting ? 'Editing...' : 'Edit country'}
+                    {isSubmitting ? 'Saving...' : 'Save changes'}
                 </Button>
             </DialogActions>
         </Form>
@@ -107,7 +107,7 @@ function EditEngineForm({ values, onUpdated, onClose }) {
             onClose={onClose}
             fullWidth
             maxWidth="sm"
-            aria-labelledby="create-engine-title"
+            aria-labelledby="edit-engine-title"
             slotProps={{ paper: { sx: { borderRadius: 2, overflow: 'hidden' } } }}
         >
             <Formik

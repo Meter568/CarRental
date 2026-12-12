@@ -1,4 +1,5 @@
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+
 import DeleteCountryButton from '../../../features/delete-country/ui/DeleteCountryButton';
 
 function CountriesTable({ countries, setSelectedCountry, setIsOpenEditForm, handleUpdated }) {
@@ -6,7 +7,7 @@ function CountriesTable({ countries, setSelectedCountry, setIsOpenEditForm, hand
         <TableContainer
             component={Paper}
             variant="outlined"
-            sx={{ borderRadius: 1 }}
+            sx={{ width: '100%', maxWidth: '100%', overflowX: 'auto', borderRadius: 1 }}
         >
             <Table
                 sx={{ minWidth: 720 }}

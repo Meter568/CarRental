@@ -1,6 +1,6 @@
 import { Paper, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 
-function SkeletonTableLoading({ count }) {
+function SkeletonLocationsTableLoading({ count }) {
     return (
         <TableContainer
             component={Paper}
@@ -9,7 +9,7 @@ function SkeletonTableLoading({ count }) {
         >
             <Table
                 sx={{ minWidth: 720 }}
-                aria-label="Loading countries"
+                aria-label="Loading locations"
             >
                 <TableHead>
                     <TableRow
@@ -19,7 +19,9 @@ function SkeletonTableLoading({ count }) {
                         }}
                     >
                         <TableCell>Id</TableCell>
-                        <TableCell>Title</TableCell>
+                        <TableCell>City</TableCell>
+                        <TableCell>Street</TableCell>
+                        <TableCell>Building Number</TableCell>
                         <TableCell>Created At</TableCell>
                         <TableCell>Updated At</TableCell>
                         <TableCell align="right">Delete</TableCell>
@@ -27,7 +29,7 @@ function SkeletonTableLoading({ count }) {
                 </TableHead>
                 <TableBody>
                     {[...Array(count)].map((_, rowIndex) => (
-                        <TableRow key={`country-skeleton-row-${rowIndex}`}>
+                        <TableRow key={`location-skeleton-row-${rowIndex}`}>
                             <TableCell>
                                 <Skeleton
                                     variant="text"
@@ -38,6 +40,20 @@ function SkeletonTableLoading({ count }) {
                                 <Skeleton
                                     variant="text"
                                     width="70%"
+                                    sx={{ mx: 'auto' }}
+                                />
+                            </TableCell>
+                            <TableCell>
+                                <Skeleton
+                                    variant="text"
+                                    width="80%"
+                                    sx={{ mx: 'auto' }}
+                                />
+                            </TableCell>
+                            <TableCell>
+                                <Skeleton
+                                    variant="text"
+                                    width="80%"
                                     sx={{ mx: 'auto' }}
                                 />
                             </TableCell>
@@ -71,4 +87,4 @@ function SkeletonTableLoading({ count }) {
     );
 }
 
-export default SkeletonTableLoading;
+export default SkeletonLocationsTableLoading;

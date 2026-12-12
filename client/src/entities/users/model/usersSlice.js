@@ -45,7 +45,7 @@ export const createUserThunk = createAsyncThunk(
             const { data } = await API.createUser(payload);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not create user');
+            return rejectWithValue(error.message || 'Can not create user');
         }
     },
 );
@@ -57,7 +57,7 @@ export const updateUserThunk = createAsyncThunk(
             const { data } = await API.updateUserByAdmin(payload.id, payload.userData);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Can not update user');
+            return rejectWithValue(error.message || 'Can not update user');
         }
     },
 );

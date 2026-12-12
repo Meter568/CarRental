@@ -75,7 +75,7 @@ function EditUserForm({ values, onUpdated, onClose }) {
             resetForm();
             onClose();
         } catch (error) {
-            toast.error(typeof error === 'string' ? error : 'Could not update user');
+            toast.error(typeof error === 'string' ? error : error?.message || 'Could not update user');
         } finally {
             setIsSubmitting(false);
         }

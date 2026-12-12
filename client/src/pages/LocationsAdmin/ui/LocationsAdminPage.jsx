@@ -4,7 +4,7 @@ import { Alert, Box, Button, Typography } from '@mui/material';
 
 import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
-import SkeletonTableLoading from './SkeletonTableLoading';
+import SkeletonLocationsTableLoading from './SkeletonLocationsTableLoading';
 import { getLocationsThunk } from '../../../entities/locationsAdmin/model/locationSlice';
 import { CreateLocationForm } from '../../../features/create-location';
 import { EditLocationForm } from '../../../features/edit-location';
@@ -90,7 +90,7 @@ function LocationsAdminPage() {
                     }}
                 >
                     {isFetching ? (
-                        <SkeletonTableLoading count={LOCATIONS_PER_PAGE} />
+                        <SkeletonLocationsTableLoading count={LOCATIONS_PER_PAGE} />
                     ) : locations.length === 0 && !error ? (
                         <NotFound
                             heading={'No locations found'}

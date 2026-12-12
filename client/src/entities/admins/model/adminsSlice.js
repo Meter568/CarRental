@@ -45,13 +45,7 @@ export const createAdminThunk = createAsyncThunk(
             const { data } = await API.createAdmin(payload);
             return data;
         } catch (error) {
-            const validationDetails = error.response?.data?.errors?.[0]?.details;
-            const message =
-                (Array.isArray(validationDetails) ? validationDetails.join(', ') : null) ||
-                error.response?.data?.[0]?.message ||
-                error.response?.data?.message ||
-                'Can not create admin';
-            return rejectWithValue(message);
+            return rejectWithValue(error.message || 'Can not create admin');
         }
     },
 );
@@ -63,13 +57,7 @@ export const updateAdminThunk = createAsyncThunk(
             const { data } = await API.updateAdminByOwner(payload.id, payload.adminData);
             return data;
         } catch (error) {
-            const validationDetails = error.response?.data?.errors?.[0]?.details;
-            const message =
-                (Array.isArray(validationDetails) ? validationDetails.join(', ') : null) ||
-                error.response?.data?.[0]?.message ||
-                error.response?.data?.message ||
-                'Can not create admin';
-            return rejectWithValue(message);
+            return rejectWithValue(error.message || 'Can not update admin');
         }
     },
 );

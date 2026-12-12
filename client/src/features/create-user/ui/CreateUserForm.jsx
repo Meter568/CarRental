@@ -70,7 +70,7 @@ function CreateUserForm({ onClose }) {
             resetForm();
             onClose();
         } catch (error) {
-            toast.error(typeof error === 'string' ? error : 'Could not create user');
+            toast.error(typeof error === 'string' ? error : error?.message || 'Could not create user');
         } finally {
             setIsSubmitting(false);
         }

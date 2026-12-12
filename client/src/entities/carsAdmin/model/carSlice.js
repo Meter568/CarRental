@@ -43,7 +43,7 @@ export const updateCarThunk = createAsyncThunk(
             const { data } = await API.updateCar(id, formData);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );

@@ -43,7 +43,7 @@ function ProfileForm() {
             await dispatch(updateUserThunk({ formData, accessToken })).unwrap();
             toast.success('Profile updated successfully.');
         } catch (error) {
-            toast.error(typeof error === 'string' ? error : 'Could not update your profile.');
+            toast.error(typeof error === 'string' ? error : error?.message || 'Could not update your profile.');
         } finally {
             setSubmitting(false);
         }

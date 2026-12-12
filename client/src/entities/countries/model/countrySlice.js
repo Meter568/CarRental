@@ -47,7 +47,7 @@ export const updateCountryThunk = createAsyncThunk(
             const { data } = await API.updateCountry(id, body);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );

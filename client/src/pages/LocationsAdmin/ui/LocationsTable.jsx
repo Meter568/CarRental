@@ -7,7 +7,7 @@ function LocationsTable({ locations, setSelectedLocation, setIsOpenEditForm, han
         <TableContainer
             component={Paper}
             variant="outlined"
-            sx={{ borderRadius: 1 }}
+            sx={{ width: '100%', maxWidth: '100%', overflowX: 'auto', borderRadius: 1 }}
         >
             <Table
                 sx={{ minWidth: 720 }}

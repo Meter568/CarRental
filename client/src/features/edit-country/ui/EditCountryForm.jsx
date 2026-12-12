@@ -28,13 +28,13 @@ function EditCountryForm({ values, onUpdated, onClose }) {
         setIsSubmitting(true);
         try {
             const { id, ...body } = values;
-            await dispatch(updateCountryThunk({ id, body }));
+            await dispatch(updateCountryThunk({ id, body })).unwrap();
             toast.success('Country updated');
             resetForm();
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response.data);
+            toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update country');
         } finally {
             setIsSubmitting(false);
         }
@@ -45,19 +45,19 @@ function EditCountryForm({ values, onUpdated, onClose }) {
             <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                 <Box>
                     <Typography
-                        id="create-country-title"
+                        id="edit-country-title"
                         variant="h6"
                         component="h6"
                         sx={{ fontWeight: 700 }}
                     >
-                        Edit selected country
+                        Edit country
                     </Typography>
                     <Typography
                         variant="body2"
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        Enter title for the exist country
+                        Update the country title
                     </Typography>
                 </Box>
                 <IconButton
@@ -107,7 +107,7 @@ function EditCountryForm({ values, onUpdated, onClose }) {
             onClose={onClose}
             fullWidth
             maxWidth="sm"
-            aria-labelledby="create-country-title"
+            aria-labelledby="edit-country-title"
             slotProps={{ paper: { sx: { borderRadius: 2, overflow: 'hidden' } } }}
         >
             <Formik

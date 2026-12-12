@@ -28,8 +28,7 @@ function CreateLocationForm({ onClose }) {
             resetForm();
             onClose();
         } catch (error) {
-            console.log(error.response.data);
-            toast.error(error.message);
+            toast.error(error.message || 'Failed to create location');
         } finally {
             setIsSubmitting(false);
         }
@@ -40,19 +39,19 @@ function CreateLocationForm({ onClose }) {
             <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                 <Box>
                     <Typography
-                        id="create-engine-title"
+                        id="create-location-title"
                         variant="h6"
                         component="h6"
                         sx={{ fontWeight: 700 }}
                     >
-                        Add engine
+                        Add location
                     </Typography>
                     <Typography
                         variant="body2"
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        Enter title for the new engine
+                        Enter address details for the new location
                     </Typography>
                 </Box>
                 <IconButton

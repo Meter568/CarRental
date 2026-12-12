@@ -58,7 +58,7 @@ export const updateUserThunk = createAsyncThunk(
             const { data } = await API.updateUser(formData, accessToken);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.[0]?.message || 'Session expired');
+            return rejectWithValue(error.message || 'Session expired');
         }
     },
 );

@@ -94,7 +94,7 @@ function EditCarForm({
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response?.data || error.message || 'Failed to create car');
+            toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update car');
         } finally {
             setIsSubmitting(false);
         }

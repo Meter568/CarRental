@@ -61,13 +61,13 @@ function EditTypeForm({ values, onUpdated, onClose }) {
                     formData.append(key, String(value));
                 }
             });
-            await dispatch(updateTypeThunk({ id, formData }));
+            await dispatch(updateTypeThunk({ id, formData })).unwrap();
             toast.success('Type updated');
             resetForm();
             onUpdated();
             onClose();
         } catch (error) {
-            toast.error(error.response.data);
+            toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update type');
         } finally {
             setIsSubmitting(false);
         }

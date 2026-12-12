@@ -46,7 +46,7 @@ export const updateTransmissionThunk = createAsyncThunk(
             const { data } = await API.updateTransmission(id, body);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );
