@@ -37,7 +37,7 @@ function TypesPage() {
             getTypes(currentPage, TYPES_PER_PAGE, title);
         }, 300);
         return () => clearTimeout(timerId);
-    }, [dispatch, getTypes, currentPage, title]);
+    }, [getTypes, currentPage, title]);
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>

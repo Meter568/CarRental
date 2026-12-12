@@ -37,7 +37,7 @@ function TransmissionsPage() {
             getTransmissions(currentPage, TRANSMISSIONS_PER_PAGE, title);
         }, 300);
         return () => clearTimeout(timerId);
-    }, [dispatch, getTransmissions, currentPage, title]);
+    }, [getTransmissions, currentPage, title]);
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>

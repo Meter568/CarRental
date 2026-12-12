@@ -1,26 +1,8 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import {
-    Alert,
-    Box,
-    Button,
-    IconButton,
-    Paper,
-    Skeleton,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TextField,
-    Tooltip,
-    Typography,
-} from '@mui/material';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import { Alert, Box, Button, Typography } from '@mui/material';
 
-import * as API from '../../../shared/api';
 import {
     getCarsAdminThunk,
     setCarBrand,
@@ -31,13 +13,15 @@ import {
 } from '../../../entities/carsAdmin';
 import { NotFound } from '../../../shared/ui/NotFound';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
-import { baseUrlStatic } from '../../../shared/config';
 import { CreateCarForm } from '../../../features/create-car';
 import { getBrandsForSelectThunk } from '../../../entities/brands';
 import { getTypesForSelectThunk } from '../../../entities/typesAdmin';
 import { getEnginesForSelectThunk } from '../../../entities/engines';
 import { getTransmissionsForSelectThunk } from '../../../entities/transmissions';
 import { EditCarForm } from '../../../features/edit-car';
+import CarsAdminFilter from './CarsAdminFilter';
+import SkeletonCarsTableLoading from './SkeletonCarsTableLoading';
+import CarsAdminTable from './CarsAdminTable';
 
 const CARS_PER_PAGE = 5;
 
@@ -55,15 +39,19 @@ function CarsAdminPage() {
 
     const [page, setPage] = useState(1);
 
-    const [pendingCarId, setPendingCarId] = useState(null);
-
     const [isOpenCreateForm, setIsOpenCreateForm] = useState(false);
     const [isOpenEditForm, setIsOpenEditForm] = useState(false);
 
     const [selectedCar, setSelectedCar] = useState(null);
 
-    const getCars = (page, result, model, brand, type, engine, transmission) =>
-        dispatch(getCarsAdminThunk({ page, result, model, brand, type, engine, transmission }));
+    const pageCount = Math.max(1, Math.ceil(total / CARS_PER_PAGE));
+    const currentPage = Math.min(page, pageCount);
+
+    const getCars = useCallback(
+        (pageNumber, result, model, brand, type, engine, transmission) =>
+            dispatch(getCarsAdminThunk({ page: pageNumber, result, model, brand, type, engine, transmission })),
+        [dispatch],
+    );
 
     const handleOpenCreateForm = () => {
         if (brandsForSelect.length === 0 && !isFetchingBrandsSelect) {
@@ -111,33 +99,10 @@ function CarsAdminPage() {
 
     useEffect(() => {
         const timerId = setTimeout(() => {
-            getCars(page, CARS_PER_PAGE, model, brand, type, engine, transmission);
+            getCars(currentPage, CARS_PER_PAGE, model, brand, type, engine, transmission);
         }, 300);
         return () => clearTimeout(timerId);
-    }, [dispatch, page, model, brand, type, engine, transmission]);
-
-    const pageCount = Math.max(1, Math.ceil(total / CARS_PER_PAGE));
-
-    useEffect(() => {
-        if (page > pageCount) {
-            setPage(pageCount);
-        }
-    }, [page, pageCount]);
-
-    const handleDelete = async (car) => {
-        if (window.confirm(`Delete ${car.brand} ${car.model}`)) {
-            setPendingCarId(car.id);
-            try {
-                await API.deleteCar(car.id);
-                await getCars(page, CARS_PER_PAGE, model, brand, type, engine, transmission);
-                toast.success('The car deleted successfully');
-            } catch (error) {
-                toast.error(error.response.data);
-            } finally {
-                setPendingCarId(null);
-            }
-        }
-    };
+    }, [getCars, currentPage, model, brand, type, engine, transmission]);
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -163,7 +128,9 @@ function CarsAdminPage() {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={() => getTypes(page, TYPES_PER_PAGE, title)}
+                            onClick={() =>
+                                getCars(currentPage, CARS_PER_PAGE, model, brand, type, engine, transmission)
+                            }
                         >
                             Retry
                         </Button>
@@ -182,79 +149,33 @@ function CarsAdminPage() {
                     flexDirection: { xs: 'column', md: 'row' },
                 }}
             >
-                <Paper
-                    variant="outlined"
-                    sx={{
-                        p: 2,
-                        width: { xs: '100%', md: 240 },
-                        flexShrink: 0,
-                        borderRadius: 1,
+                <CarsAdminFilter
+                    brand={brand}
+                    model={model}
+                    type={type}
+                    engine={engine}
+                    transmission={transmission}
+                    handleBrandChange={(event) => {
+                        dispatch(setCarBrand(event.target.value));
+                        setPage(1);
                     }}
-                >
-                    <Typography
-                        variant="subtitle1"
-                        sx={{ mb: 2, fontWeight: 700 }}
-                    >
-                        Filters
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <TextField
-                            label="Brand"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={brand}
-                            onChange={(event) => {
-                                dispatch(setCarBrand(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                        <TextField
-                            label="Model"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={model}
-                            onChange={(event) => {
-                                dispatch(setCarModel(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                        <TextField
-                            label="Type"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={type}
-                            onChange={(event) => {
-                                dispatch(setCarType(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                        <TextField
-                            label="Engine"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={engine}
-                            onChange={(event) => {
-                                dispatch(setCarEngine(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                        <TextField
-                            label="Transmission"
-                            variant="outlined"
-                            size="small"
-                            fullWidth
-                            value={transmission}
-                            onChange={(event) => {
-                                dispatch(setCarTransmission(event.target.value));
-                                setPage(1);
-                            }}
-                        />
-                    </Box>
-                </Paper>
+                    handleModelChange={(event) => {
+                        dispatch(setCarModel(event.target.value));
+                        setPage(1);
+                    }}
+                    handleTypeChange={(event) => {
+                        dispatch(setCarType(event.target.value));
+                        setPage(1);
+                    }}
+                    handleEngineChange={(event) => {
+                        dispatch(setCarEngine(event.target.value));
+                        setPage(1);
+                    }}
+                    handleTransmissionChange={(event) => {
+                        dispatch(setCarTransmission(event.target.value));
+                        setPage(1);
+                    }}
+                />
                 <Box
                     sx={{
                         flex: 1,
@@ -266,173 +187,25 @@ function CarsAdminPage() {
                     }}
                 >
                     {isFetching ? (
-                        <TableContainer
-                            component={Paper}
-                            variant="outlined"
-                            sx={{ borderRadius: 1 }}
-                        >
-                            <Table
-                                sx={{ minWidth: 720 }}
-                                aria-label="Loading cars"
-                            >
-                                <TableHead>
-                                    <TableRow
-                                        sx={{
-                                            bgcolor: '#f3f5f7',
-                                            '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
-                                        }}
-                                    >
-                                        <TableCell>Id</TableCell>
-                                        <TableCell>Image</TableCell>
-                                        <TableCell>Brand</TableCell>
-                                        <TableCell>Model</TableCell>
-                                        <TableCell>Color</TableCell>
-                                        <TableCell>Type</TableCell>
-                                        <TableCell>Engine</TableCell>
-                                        <TableCell>Transmission</TableCell>
-                                        <TableCell>Created At</TableCell>
-                                        <TableCell>Updated At</TableCell>
-                                        <TableCell align="right">Delete</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {[...Array(CARS_PER_PAGE)].map((_, rowIndex) => (
-                                        <TableRow key={`car-skeleton-row-${rowIndex}`}>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="text"
-                                                    width={40}
-                                                    sx={{ mx: 'auto' }}
-                                                />
-                                            </TableCell>
-                                            <TableCell>
-                                                <Skeleton
-                                                    variant="rounded"
-                                                    width={96}
-                                                    height={56}
-                                                    sx={{ mx: 'auto' }}
-                                                />
-                                            </TableCell>
-                                            {[...Array(8)].map((__, cellIndex) => (
-                                                <TableCell key={`car-skeleton-text-${rowIndex}-${cellIndex}`}>
-                                                    <Skeleton
-                                                        variant="text"
-                                                        width="80%"
-                                                        sx={{ mx: 'auto' }}
-                                                    />
-                                                </TableCell>
-                                            ))}
-                                            <TableCell align="right">
-                                                <Skeleton
-                                                    variant="rounded"
-                                                    width={36}
-                                                    height={36}
-                                                    sx={{ ml: 'auto' }}
-                                                />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                        <SkeletonCarsTableLoading count={CARS_PER_PAGE} />
                     ) : cars.length === 0 && !error ? (
                         <NotFound
                             heading={'No cars found'}
                             text={'Try changing the search query or create a new car.'}
                         />
                     ) : cars.length === 0 ? null : (
-                        <TableContainer
-                            component={Paper}
-                            variant="outlined"
-                            sx={{ borderRadius: 1 }}
-                        >
-                            <Table
-                                sx={{ minWidth: 720 }}
-                                aria-label="Cars"
-                            >
-                                <TableHead>
-                                    <TableRow
-                                        sx={{
-                                            bgcolor: '#f3f5f7',
-                                            '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
-                                        }}
-                                    >
-                                        <TableCell>Id</TableCell>
-                                        <TableCell>Image</TableCell>
-                                        <TableCell>Brand</TableCell>
-                                        <TableCell>Model</TableCell>
-                                        <TableCell>Color</TableCell>
-                                        <TableCell>Type</TableCell>
-                                        <TableCell>Engine</TableCell>
-                                        <TableCell>Transmission</TableCell>
-                                        <TableCell>Created At</TableCell>
-                                        <TableCell>Updated At</TableCell>
-                                        <TableCell align="right">Delete</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody sx={{ '& .MuiTableCell-root': { textAlign: 'center' } }}>
-                                    {cars.map((car) => (
-                                        <TableRow
-                                            key={car.id}
-                                            hover
-                                            onClick={() => handleOpenEditForm(car)}
-                                            sx={{ cursor: 'pointer' }}
-                                        >
-                                            <TableCell>{car.id}</TableCell>
-                                            <TableCell sx={{ display: 'flex', justifyContent: 'center' }}>
-                                                {car.image && (
-                                                    <Box
-                                                        component="img"
-                                                        src={`${baseUrlStatic}/cars/${car.image}`}
-                                                        alt={car.title}
-                                                        loading="lazy"
-                                                        sx={{
-                                                            display: 'block',
-                                                            width: 96,
-                                                            height: 56,
-                                                            objectFit: 'contain',
-                                                        }}
-                                                    />
-                                                )}
-                                            </TableCell>
-                                            <TableCell>{car.brand}</TableCell>
-                                            <TableCell>{car.model}</TableCell>
-                                            <TableCell>{car.color}</TableCell>
-                                            <TableCell>{car.type}</TableCell>
-                                            <TableCell>{car.engine}</TableCell>
-                                            <TableCell>{car.transmission}</TableCell>
-                                            <TableCell>{car.createdAt}</TableCell>
-                                            <TableCell>{car.updatedAt}</TableCell>
-                                            <TableCell
-                                                align="right"
-                                                sx={{ whiteSpace: 'nowrap' }}
-                                            >
-                                                <Tooltip title="Delete car">
-                                                    <span>
-                                                        <IconButton
-                                                            color="error"
-                                                            aria-label={`Delete ${car.brand} ${car.model}`}
-                                                            disabled={pendingCarId === car.id}
-                                                            onClick={(event) => {
-                                                                event.stopPropagation();
-                                                                handleDelete(car);
-                                                            }}
-                                                        >
-                                                            <DeleteOutlinedIcon />
-                                                        </IconButton>
-                                                    </span>
-                                                </Tooltip>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                        <CarsAdminTable
+                            cars={cars}
+                            handleOpenEditForm={handleOpenEditForm}
+                            handleUpdated={() => {
+                                getCars(currentPage, CARS_PER_PAGE, model, brand, type, engine, transmission);
+                            }}
+                        />
                     )}
                     {total > CARS_PER_PAGE && (
                         <CustomPagination
                             pageCount={pageCount}
-                            page={page}
+                            page={currentPage}
                             setPage={setPage}
                             isFetching={isFetching}
                             aria_label={'Cars pagination'}
@@ -452,7 +225,7 @@ function CarsAdminPage() {
                     isLoadingTransmissions={isFetchingTransmissionsSelect}
                     onClose={() => {
                         setIsOpenCreateForm(false);
-                        getCars(page, CARS_PER_PAGE, model, brand, type, engine, transmission);
+                        getCars(currentPage, CARS_PER_PAGE, model, brand, type, engine, transmission);
                     }}
                 />
             )}
@@ -468,7 +241,7 @@ function CarsAdminPage() {
                     isLoadingTransmissions={isFetchingTransmissionsSelect}
                     values={selectedCar}
                     onUpdated={() => {
-                        getCars(page, CARS_PER_PAGE, model, brand, type, engine, transmission);
+                        getCars(currentPage, CARS_PER_PAGE, model, brand, type, engine, transmission);
                     }}
                     onClose={() => {
                         setIsOpenEditForm(false);

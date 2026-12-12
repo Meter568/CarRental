@@ -8,16 +8,23 @@ const deleteFile = require('../../utils/deleteFile');
 class CarController {
     async createCar(req, res, next) {
         const t = await sequelize.transaction();
+        const { file, body } = req;
+        const filename = file?.filename;
+        const uploadedFilePath = filename ? path.resolve(staticPath, 'images', 'cars', filename) : null;
+
         try {
-            const {
-                file: { filename },
-                body,
-            } = req;
             const createdCar = await Car.create({ image: filename, ...body }, { raw: true, transaction: t });
-            res.status(201).send(createdCar);
             await t.commit();
+            res.status(201).send(createdCar);
         } catch (error) {
             await t.rollback();
+            if (uploadedFilePath) {
+                try {
+                    await deleteFile(uploadedFilePath);
+                } catch (deleteError) {
+                    console.error('Failed to delete uploaded car image:', deleteError.message);
+                }
+            }
             next(error);
         }
     }

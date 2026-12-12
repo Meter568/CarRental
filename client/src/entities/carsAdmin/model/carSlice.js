@@ -31,7 +31,7 @@ export const getCarsAdminThunk = createAsyncThunk(
             const { data } = await API.getCarsForAdmin(params);
             return data;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.message);
         }
     },
 );

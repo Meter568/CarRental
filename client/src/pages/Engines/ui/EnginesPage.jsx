@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-    Alert,
-    Box,
-    Button,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Typography } from '@mui/material';
 
 import { getEnginesThunk, setEngineTitle } from '../../../entities/engines';
 import { NotFound } from '../../../shared/ui/NotFound';
@@ -42,7 +37,7 @@ function EnginesPage() {
             getEngines(currentPage, ENGINES_PER_PAGE, title);
         }, 300);
         return () => clearTimeout(timerId);
-    }, [dispatch, getEngines, currentPage, title]);
+    }, [getEngines, currentPage, title]);
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
