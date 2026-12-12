@@ -24,8 +24,7 @@ import {
 } from '@mui/material';
 
 import * as API from '../../../shared/api';
-import { initialValues } from '../model/initialValues';
-import { profileSchema } from '../model/validationSchema';
+import { initialValues, createUserSchema } from '../../../entities/users';
 
 function CreateUserForm({ onClose }) {
     const fileInputRef = useRef(null);
@@ -297,7 +296,7 @@ function CreateUserForm({ onClose }) {
         >
             <Formik
                 initialValues={initialValues}
-                validationSchema={profileSchema}
+                validationSchema={createUserSchema}
                 onSubmit={handleSubmit}
             >
                 {renderForm}

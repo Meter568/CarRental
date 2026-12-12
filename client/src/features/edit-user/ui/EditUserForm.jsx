@@ -24,9 +24,7 @@ import {
     Typography,
 } from '@mui/material';
 
-import { updateUserThunk } from '../../../entities/users/model/usersSlice';
-import { initialValues } from '../model/initialValues';
-import { profileSchema } from '../model/validationSchema';
+import { initialValues, editUserSchema, updateUserThunk } from '../../../entities/users';
 import { baseUrlStatic } from '../../../shared/config';
 
 function EditUserForm({ values, onUpdated, onClose }) {
@@ -326,7 +324,7 @@ function EditUserForm({ values, onUpdated, onClose }) {
         >
             <Formik
                 initialValues={defaultValues}
-                validationSchema={profileSchema}
+                validationSchema={editUserSchema}
                 onSubmit={handleSubmit}
             >
                 {renderForm}

@@ -5,16 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getRentalsThunk } from '../../../entities/rentals';
 import { baseUrlStatic } from '../../../shared/config';
 import { CustomPagination } from '../../../shared/ui/CustomPagination';
-
-const formatDate = (value) => {
-    if (!value) return '';
-
-    return new Intl.DateTimeFormat('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    }).format(new Date(value));
-};
+import { formatDate } from '../../../shared/lib/formatDate';
 
 const statusColors = {
     pending: 'warning',

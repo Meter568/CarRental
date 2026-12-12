@@ -4,17 +4,9 @@ import { baseUrlStatic } from '../../../shared/config';
 import BookingPaymentDetails from './BookingPaymentDetails';
 import { DeleteBookingButton } from '../../../features/delete-booking';
 import { UpdateStatusRental } from '../../../features/update-status-rental';
+import { formatDate } from '../../../shared/lib/formatDate';
 
 const RENTAL_STATUSES = ['pending', 'confirmed', 'active', 'completed', 'cancelled'];
-
-const formatDate = (value) => {
-    if (!value) return '';
-    return new Intl.DateTimeFormat('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    }).format(new Date(value));
-};
 
 function BookingsCard({ rental, handleUpdated }) {
     return (
