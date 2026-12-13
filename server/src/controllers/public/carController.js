@@ -1,5 +1,9 @@
 const { Car, Brand, Type, Engine, Transmission, Rental, Sequelize } = require('../../db/models');
 
+const {
+    RENTAL_STATUS: { CANCELLED, COMPLETED },
+} = require('../../constants');
+
 class CarController {
     async getCars(req, res, next) {
         try {
@@ -211,7 +215,7 @@ class CarController {
             const activeRental = await Rental.findOne({
                 where: {
                     carId: foundCar.id,
-                    status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
+                    status: { [Sequelize.Op.notIn]: [CANCELLED, COMPLETED] },
                     pickUpDate: { [Sequelize.Op.lte]: today },
                     returnDate: { [Sequelize.Op.gte]: today },
                 },
@@ -222,7 +226,7 @@ class CarController {
             const upcomingRental = await Rental.findOne({
                 where: {
                     carId: foundCar.id,
-                    status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
+                    status: { [Sequelize.Op.notIn]: [CANCELLED, COMPLETED] },
                     pickUpDate: { [Sequelize.Op.gt]: today },
                 },
                 order: [['pickUpDate', 'ASC']],

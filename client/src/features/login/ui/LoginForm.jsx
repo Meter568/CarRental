@@ -102,7 +102,7 @@ function LoginForm() {
                         />
                     </Box>
                     <Link
-                        to="#"
+                        to="/reset"
                         style={{ color: 'inherit' }}
                     >
                         Forgot your password?

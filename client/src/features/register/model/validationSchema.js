@@ -5,7 +5,7 @@ export const registerSchema = yup.object({
     age: yup.number().required('Age is required!'),
     email: yup.string().email('Invalid email format!').required('Email is required!'),
     phone: yup.string().required('Phone is required!'),
-    sex: yup.string().oneOf(['male', 'female', 'helicopter'], 'Invalid role selected').required(),
+    sex: yup.string().oneOf(['male', 'female', 'other'], 'Invalid role selected').required(),
     password: yup.string().required('Password is required!'),
     confirmPassword: yup
         .string()

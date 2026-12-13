@@ -1,4 +1,10 @@
 'use strict';
+
+const { USER_SEX, USER_ROLES } = require('../../constants');
+
+const userSex = Object.values(USER_SEX);
+const userRoles = Object.values(USER_ROLES);
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
@@ -28,7 +34,7 @@ module.exports = {
                 allowNull: false,
             },
             sex: {
-                type: Sequelize.ENUM('male', 'female', 'other'),
+                type: Sequelize.ENUM(...userSex),
                 allowNull: false,
             },
             password: {
@@ -39,7 +45,7 @@ module.exports = {
                 type: Sequelize.STRING,
             },
             role: {
-                type: Sequelize.ENUM('owner', 'admin', 'user'),
+                type: Sequelize.ENUM(...userRoles),
                 allowNull: false,
             },
             is_blocked: {

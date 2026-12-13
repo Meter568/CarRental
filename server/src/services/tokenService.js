@@ -41,6 +41,10 @@ class TokenService {
         return tokenData;
     }
 
+    async removeTokensByUserId(userId, transaction) {
+        return Token.destroy({ where: { userId }, transaction });
+    }
+
     async findToken(refreshToken) {
         const tokenData = await Token.findOne({ where: { refreshToken } });
         return tokenData;

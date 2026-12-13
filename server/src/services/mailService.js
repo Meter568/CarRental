@@ -140,6 +140,23 @@ class MailService {
             `,
         });
     }
+
+    async sendCodeForgetPassword(to, code) {
+        await this.transporter.sendMail({
+            from: process.env.SMTP_USER,
+            to,
+            subject: 'CarRental password reset',
+            text: `Your password reset code is ${code}. It expires in 10 minutes.`,
+            html: `
+                <div style="font-family: Arial, sans-serif">
+                    <h2>Reset your password</h2>
+                    <p>Use this code to reset your password:</p>
+                    <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px">${code}</div>
+                    <p>The code expires in 10 minutes.</p>
+                </div>
+            `,
+        });
+    }
 }
 
 module.exports = new MailService();

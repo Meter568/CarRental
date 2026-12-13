@@ -22,6 +22,7 @@ import { LocationsAdminPage } from '../../pages/LocationsAdmin';
 import { BookingsPage } from '../../pages/Bookings';
 import { AdminDashboardPage } from '../../pages/AdminDashboard';
 import { AboutUsPage } from '../../pages/AboutUs';
+import { ResetPasswordPage } from '../../pages/ResetPassword';
 
 const router = createBrowserRouter([
     {
@@ -63,6 +64,10 @@ const router = createBrowserRouter([
             {
                 path: '/signup',
                 element: <RegisterPage />,
+            },
+            {
+                path: '/reset',
+                element: <ResetPasswordPage />,
             },
         ],
     },

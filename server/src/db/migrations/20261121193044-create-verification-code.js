@@ -1,4 +1,9 @@
 'use strict';
+
+const { VERIFICATION_CODE_TYPES } = require('../../constants');
+
+const verificationCodeTypes = Object.values(VERIFICATION_CODE_TYPES);
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
@@ -16,7 +21,7 @@ module.exports = {
                 type: Sequelize.STRING,
             },
             type: {
-                type: Sequelize.ENUM('registration', 'password_reset', 'email_change'),
+                type: Sequelize.ENUM(...verificationCodeTypes),
             },
             expires_at: {
                 type: Sequelize.DATE,

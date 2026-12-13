@@ -1,5 +1,10 @@
 'use strict';
 const { Model } = require('sequelize');
+const { USER_SEX, USER_ROLES } = require('../../constants');
+
+const userSex = Object.values(USER_SEX);
+const userRoles = Object.values(USER_ROLES);
+
 module.exports = (sequelize, DataTypes) => {
     class User extends Model {
         static associate(models) {
@@ -32,7 +37,7 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: false,
             },
             sex: {
-                type: DataTypes.ENUM('male', 'female', 'other'),
+                type: DataTypes.ENUM(...userSex),
                 allowNull: false,
             },
             password: {
@@ -43,7 +48,7 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.STRING,
             },
             role: {
-                type: DataTypes.ENUM('owner', 'admin', 'user'),
+                type: DataTypes.ENUM(...userRoles),
                 allowNull: false,
             },
             isBlocked: {

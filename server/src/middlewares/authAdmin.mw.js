@@ -3,6 +3,10 @@ const jwt = require('jsonwebtoken');
 
 const { User } = require('../db/models');
 
+const {
+    USER_ROLES: { OWNER, ADMIN },
+} = require('../constants');
+
 module.exports = async (req, res, next) => {
     const authorization = req.headers.authorization;
 
@@ -25,7 +29,7 @@ module.exports = async (req, res, next) => {
             return next(createHttpError(401, 'User not found'));
         }
 
-        if (candidate.role !== 'admin' && candidate.role !== 'owner') {
+        if (candidate.role !== ADMIN && candidate.role !== OWNER) {
             return next(createHttpError(403, 'Access only admins'));
         }
 

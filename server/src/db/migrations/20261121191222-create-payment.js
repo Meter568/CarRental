@@ -1,4 +1,10 @@
 'use strict';
+
+const { PAYMENT_STATUS, PAYMENT_METHOD } = require('../../constants');
+
+const paymentStatus = Object.values(PAYMENT_STATUS);
+const paymentMethod = Object.values(PAYMENT_METHOD);
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
@@ -28,11 +34,11 @@ module.exports = {
                 defaultValue: 'USD',
             },
             payment_method: {
-                type: Sequelize.ENUM('cash'),
+                type: Sequelize.ENUM(...paymentMethod),
                 allowNull: false,
             },
             status: {
-                type: Sequelize.ENUM('pending', 'succeeded', 'cancelled'),
+                type: Sequelize.ENUM(...paymentStatus),
                 allowNull: false,
             },
             paid_at: {

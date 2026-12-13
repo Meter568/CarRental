@@ -1,5 +1,9 @@
 'use strict';
 const { Model } = require('sequelize');
+const { VERIFICATION_CODE_TYPES } = require('../../constants');
+
+const verificationCodeTypes = Object.values(VERIFICATION_CODE_TYPES);
+
 module.exports = (sequelize, DataTypes) => {
     class VerificationCode extends Model {
         static associate(models) {}
@@ -8,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
         {
             email: DataTypes.STRING,
             code: DataTypes.STRING,
-            type: DataTypes.ENUM('registration', 'password_reset', 'email_change'),
+            type: DataTypes.ENUM(...verificationCodeTypes),
             expiresAt: DataTypes.DATE,
         },
         {

@@ -69,7 +69,7 @@ function RegisterForm() {
             setCodeSent(true);
             toast.success(`Confirmation code sent to ${email}`);
         } catch (error) {
-            toast.error(error.response?.data?.[0]?.message || error.response?.data?.message || 'Failed to send code');
+            toast.error(error.message || 'Failed to send code');
         } finally {
             setSendingCode(false);
         }
@@ -184,7 +184,7 @@ function RegisterForm() {
                             >
                                 <MenuItem value="male">Male</MenuItem>
                                 <MenuItem value="female">Female</MenuItem>
-                                <MenuItem value="helicopter">Helicopter</MenuItem>
+                                <MenuItem value="other">Other</MenuItem>
                             </Select>
                         </FormControl>
                         <ErrorMessage

@@ -2,12 +2,13 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const createHttpError = require('http-errors');
 
-const { User, VerificationCode } = require('../db/models');
+const { User, VerificationCode, sequelize } = require('../db/models');
 const mailService = require('./mailService');
 const tokenService = require('./tokenService');
 const UserDto = require('../dtos/userDto');
 const { staticPath } = require('../config/staticConfig');
 const deleteFile = require('../utils/deleteFile');
+const { VERIFICATION_CODE_TYPES, USER_ROLES } = require('../constants');
 
 class UserService {
     async sendRegistrationCode(email) {
@@ -17,26 +18,46 @@ class UserService {
             throw createHttpError(409, 'User with this email already exists!');
         }
 
-        const radnomCode = String(Math.floor(100000 + Math.random() * 900000));
-        const type = 'registration';
+        const randomCode = String(Math.floor(100000 + Math.random() * 900000));
+        const type = VERIFICATION_CODE_TYPES.REGISTRATION;
         const expiresAt = Date.now() + 10 * 60 * 1000;
 
-        const { code } = await VerificationCode.create({ email, code: radnomCode, type, expiresAt });
+        await VerificationCode.destroy({ where: { email, type } });
+        const { code } = await VerificationCode.create({ email, code: randomCode, type, expiresAt });
 
         await mailService.sendCode(email, code);
-        return { sent: true };
+    }
+
+    async sendForgetPasswordCode(email) {
+        const candidate = await User.findOne({ where: { email } });
+
+        if (!candidate) {
+            throw createHttpError(404, 'User not found');
+        }
+
+        const randomCode = String(Math.floor(100000 + Math.random() * 900000));
+        const type = VERIFICATION_CODE_TYPES.PASSWORD_RESET;
+        const expiresAt = Date.now() + 10 * 60 * 1000;
+
+        await VerificationCode.destroy({ where: { email, type } });
+        const { code } = await VerificationCode.create({ email, code: randomCode, type, expiresAt });
+
+        await mailService.sendCodeForgetPassword(email, code);
     }
 
     async registration(fullName, age, email, phone, sex, password, image, code) {
+        const codeType = VERIFICATION_CODE_TYPES.REGISTRATION;
+        const userRole = USER_ROLES.USER;
+
         const candidate = await User.findOne({ where: { email } });
 
         if (candidate) {
             throw createHttpError(409, 'User with this email already exists!');
         }
-        const pendingCode = await VerificationCode.findOne({ where: { email } });
+        const pendingCode = await VerificationCode.findOne({ where: { email, type: codeType } });
 
         if (!pendingCode || pendingCode.expiresAt < Date.now()) {
-            await VerificationCode.destroy({ where: { email } });
+            await VerificationCode.destroy({ where: { email, type: codeType } });
             throw createHttpError(400, 'Confirmation code has expired or was not sent!');
         }
 
@@ -53,11 +74,11 @@ class UserService {
             age,
             sex,
             password: hashPassword,
-            role: 'user',
+            role: userRole,
             image,
         });
 
-        await VerificationCode.destroy({ where: { email } });
+        await VerificationCode.destroy({ where: { email, type: codeType } });
 
         const userDto = new UserDto(user);
         const tokens = await tokenService.generateTokens({ ...userDto });
@@ -116,15 +137,71 @@ class UserService {
         };
     }
 
-    async updateAuthorizedUser(id, filename, body, t) {
+    async forgetPassword(email, code, password) {
+        const t = await sequelize.transaction();
+        const type = VERIFICATION_CODE_TYPES.PASSWORD_RESET;
+
+        try {
+            if (typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+                throw createHttpError(400, 'Enter a valid 6-digit reset code');
+            }
+
+            if (typeof password !== 'string' || password.length < 2) {
+                throw createHttpError(400, 'Password must be at least 2 characters');
+            }
+
+            const candidate = await User.findOne({ where: { email }, transaction: t });
+
+            if (!candidate) {
+                throw createHttpError(404, 'User not found');
+            }
+
+            const pendingCode = await VerificationCode.findOne({
+                where: { email, type },
+                order: [['createdAt', 'DESC']],
+                transaction: t,
+            });
+
+            if (!pendingCode || pendingCode.expiresAt < Date.now()) {
+                await VerificationCode.destroy({
+                    where: { email, type },
+                    transaction: t,
+                });
+                throw createHttpError(400, 'The reset code has expired or was not sent');
+            }
+
+            if (pendingCode.code !== String(code).trim()) {
+                throw createHttpError(400, 'Invalid password reset code');
+            }
+
+            const hashPassword = await bcrypt.hash(password, 10);
+
+            const [count] = await User.update(
+                { password: hashPassword },
+                { where: { id: candidate.id }, transaction: t },
+            );
+
+            if (count === 0) {
+                throw createHttpError(400, 'Password could not be reset');
+            }
+
+            await VerificationCode.destroy({ where: { email, type }, transaction: t });
+            await tokenService.removeTokensByUserId(candidate.id, t);
+            await t.commit();
+        } catch (error) {
+            if (!t.finished) await t.rollback();
+            throw error;
+        }
+    }
+
+    async updateAuthorizedUser(id, filename, body) {
+        const t = await sequelize.transaction();
         const uploadedFilePath = filename ? path.resolve(staticPath, 'images', 'users', filename) : null;
 
         try {
             const foundUser = await User.findByPk(id, { transaction: t });
 
             if (!foundUser) {
-                await t.rollback();
-                if (uploadedFilePath) await deleteFile(uploadedFilePath);
                 throw createHttpError(404, 'User not found!');
             }
 
@@ -143,8 +220,6 @@ class UserService {
             });
 
             if (count === 0 || !updatedUser) {
-                await t.rollback();
-                if (uploadedFilePath) await deleteFile(uploadedFilePath);
                 throw createHttpError(404, 'User not found!');
             }
 
@@ -153,10 +228,19 @@ class UserService {
                 await deleteFile(oldImagePath);
             }
 
+            await t.commit();
             return updatedUser;
         } catch (error) {
             if (!t.finished) await t.rollback();
-            if (uploadedFilePath) await deleteFile(uploadedFilePath);
+            if (uploadedFilePath) {
+                try {
+                    await deleteFile(uploadedFilePath);
+                } catch (cleanupError) {
+                    if (cleanupError.code !== 'ENOENT') {
+                        console.error('Failed to delete uploaded user image:', cleanupError);
+                    }
+                }
+            }
             throw error;
         }
     }

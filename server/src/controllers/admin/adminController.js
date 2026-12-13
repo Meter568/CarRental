@@ -6,6 +6,10 @@ const { User, sequelize, Sequelize } = require('../../db/models');
 const { staticPath } = require('../../config/staticConfig');
 const deleteFile = require('../../utils/deleteFile');
 
+const {
+    USER_ROLES: { ADMIN },
+} = require('../../constants');
+
 class AdminController {
     async createAdmin(req, res, next) {
         const transaction = await sequelize.transaction();
@@ -32,7 +36,7 @@ class AdminController {
                     sex,
                     password: hashPassowrd,
                     image: filename,
-                    role: 'admin',
+                    role: ADMIN,
                 },
                 { transaction },
             );
@@ -61,7 +65,7 @@ class AdminController {
                 where: {
                     fullName: { [Sequelize.Op.iLike]: `%${fullName}%` },
                     email: { [Sequelize.Op.iLike]: `%${email}%` },
-                    role: 'admin',
+                    role: ADMIN,
                 },
                 attributes: { exclude: ['password'] },
                 raw: true,
@@ -85,7 +89,7 @@ class AdminController {
                 return next(createHttpError(400, 'isBlocked must be a boolean'));
             }
 
-            const admin = await User.findOne({ where: { id, role: 'admin' } });
+            const admin = await User.findOne({ where: { id, role: ADMIN } });
 
             if (!admin) {
                 return next(createHttpError(404, 'Not found'));
@@ -108,7 +112,7 @@ class AdminController {
             const uploadedFilePath = filename ? path.resolve(staticPath, 'images', 'users', filename) : null;
 
             const candidate = await User.findByPk(id, {
-                where: { role: 'admin' },
+                where: { role: ADMIN },
             });
 
             if (!candidate) {
@@ -164,7 +168,7 @@ class AdminController {
 
     async makeUser(req, res, next) {
         try {
-            const admin = await User.findOne({ where: { id: req.params.id, role: 'admin' } });
+            const admin = await User.findOne({ where: { id: req.params.id, role: ADMIN } });
 
             if (!admin) {
                 return next(createHttpError(404, 'Admin not found'));
@@ -191,7 +195,7 @@ class AdminController {
                 return next(createHttpError(404, 'Admin not found'));
             }
 
-            const count = await User.destroy({ where: { id: req.params.id, role: 'admin' } });
+            const count = await User.destroy({ where: { id: req.params.id, role: ADMIN } });
 
             if (!count) {
                 await transaction.rollback();

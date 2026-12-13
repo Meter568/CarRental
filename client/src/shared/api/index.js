@@ -7,6 +7,8 @@ export {
     loginUser,
     registerUser,
     sendRegistrationCode,
+    sendForgetPasswordCode,
+    resetPassword,
     refreshUser,
     getAuthorizedUser,
     logoutUser,

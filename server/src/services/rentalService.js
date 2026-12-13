@@ -3,6 +3,12 @@ const createHttpError = require('http-errors');
 const { Rental, Payment, Car, User, Brand, Type, Location, sequelize, Sequelize } = require('../db/models');
 const mailService = require('./mailService');
 
+const {
+    RENTAL_STATUS,
+    PAYMENT_STATUS,
+    PAYMENT_METHOD,
+} = require('../constants');
+
 class RentalService {
     async createRental(userId, body) {
         const transaction = await sequelize.transaction();
@@ -23,6 +29,7 @@ class RentalService {
         const returned = new Date(`${returnDate}T00:00:00.000Z`);
 
         if (Number.isNaN(pickup.getTime()) || Number.isNaN(returned.getTime()) || returned <= pickup) {
+            await transaction.rollback();
             throw createHttpError(400, 'Return date must be after pickup date');
         }
 
@@ -47,7 +54,7 @@ class RentalService {
         const conflictingRental = await Rental.findOne({
             where: {
                 carId: car.id,
-                status: { [Sequelize.Op.notIn]: ['cancelled', 'completed'] },
+                status: { [Sequelize.Op.notIn]: [RENTAL_STATUS.CANCELLED, RENTAL_STATUS.COMPLETED] },
                 pickUpDate: { [Sequelize.Op.lte]: returned },
                 returnDate: { [Sequelize.Op.gt]: pickup },
             },
@@ -55,6 +62,7 @@ class RentalService {
         });
 
         if (conflictingRental) {
+            await transaction.rollback();
             throw createHttpError(409, 'Car is already rented for these dates');
         }
 
@@ -66,7 +74,7 @@ class RentalService {
                 userId: Number(userId),
                 carId: car.id,
                 locationId: location.id,
-                status: 'pending',
+                status: RENTAL_STATUS.PENDING,
                 totalAmount,
                 pickUpDate: pickup,
                 returnDate: returned,
@@ -79,8 +87,8 @@ class RentalService {
                 rentalId: rental.id,
                 amount: totalAmount,
                 currency: 'USD',
-                paymentMethod: 'cash',
-                status: 'pending',
+                paymentMethod: PAYMENT_METHOD.CASH,
+                status: PAYMENT_STATUS.PENDING,
             },
             { transaction },
         );
@@ -277,17 +285,22 @@ class RentalService {
     }
 
     async getTotalPendingRentalsForAdmin() {
-        const { count } = await Rental.findAndCountAll({ where: { status: 'pending' } });
+        const { count } = await Rental.findAndCountAll({ where: { status: RENTAL_STATUS.PENDING } });
         return count;
     }
 
     async getTotalConfirmedRentalsForAdmin() {
-        const { count } = await Rental.findAndCountAll({ where: { status: 'confirmed' } });
+        const { count } = await Rental.findAndCountAll({ where: { status: RENTAL_STATUS.CONFIRMED } });
         return count;
     }
 
     async patchRentalStatus(id, body) {
         const transaction = await sequelize.transaction();
+
+        if (!Object.values(RENTAL_STATUS).includes(body.status)) {
+            await transaction.rollback();
+            throw createHttpError(400, 'Invalid rental status');
+        }
 
         const existRental = await Rental.findByPk(id, { raw: true, transaction });
 
@@ -308,6 +321,11 @@ class RentalService {
 
     async patchPaymentStatus(id, body) {
         const transaction = await sequelize.transaction();
+
+        if (!Object.values(PAYMENT_STATUS).includes(body.status)) {
+            await transaction.rollback();
+            throw createHttpError(400, 'Invalid payment status');
+        }
 
         const existPayment = await Payment.findOne({ where: { rentalId: id }, raw: true, transaction });
 
@@ -332,7 +350,7 @@ class RentalService {
         const existRental = await Rental.findByPk(id, { raw: true, transaction });
 
         if (!existRental) {
-            transaction.rollback();
+            await transaction.rollback();
             throw createHttpError(404, 'Rental not found');
         }
 
@@ -340,7 +358,7 @@ class RentalService {
 
         if (count === 0) {
             await transaction.rollback();
-            return next(createHttpError(404, 'Rental not found'));
+            throw createHttpError(404, 'Rental not found');
         }
 
         await transaction.commit();

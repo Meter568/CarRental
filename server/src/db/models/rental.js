@@ -1,5 +1,9 @@
 'use strict';
 const { Model } = require('sequelize');
+const { RENTAL_STATUS } = require('../../constants');
+
+const rentalStatus = Object.values(RENTAL_STATUS);
+
 module.exports = (sequelize, DataTypes) => {
     class Rental extends Model {
         static associate(models) {
@@ -18,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
             userId: DataTypes.INTEGER,
             carId: DataTypes.INTEGER,
             status: {
-                type: DataTypes.ENUM('pending', 'confirmed', 'active', 'completed', 'cancelled'),
+                type: DataTypes.ENUM(...rentalStatus),
                 allowNull: false,
             },
             totalAmount: {

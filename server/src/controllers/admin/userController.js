@@ -6,6 +6,10 @@ const { User, sequelize, Sequelize } = require('../../db/models');
 const { staticPath } = require('../../config/staticConfig');
 const deleteFile = require('../../utils/deleteFile');
 
+const {
+    USER_ROLES: { USER },
+} = require('../../constants');
+
 class UserController {
     async createUser(req, res, next) {
         const transaction = await sequelize.transaction();
@@ -32,7 +36,7 @@ class UserController {
                     sex,
                     password: hashPassowrd,
                     image: filename,
-                    role: 'user',
+                    role: USER,
                 },
                 { transaction },
             );
@@ -61,7 +65,7 @@ class UserController {
                 where: {
                     fullName: { [Sequelize.Op.iLike]: `%${fullName}%` },
                     email: { [Sequelize.Op.iLike]: `%${email}%` },
-                    role: 'user',
+                    role: USER,
                 },
                 attributes: { exclude: ['password'] },
                 raw: true,
@@ -85,7 +89,7 @@ class UserController {
                 return next(createHttpError(400, 'isBlocked must be a boolean'));
             }
 
-            const user = await User.findOne({ where: { id, role: 'user' } });
+            const user = await User.findOne({ where: { id, role: USER } });
 
             if (!user) {
                 return next(createHttpError(404, 'User not found'));
@@ -108,7 +112,7 @@ class UserController {
             const uploadedFilePath = filename ? path.resolve(staticPath, 'images', 'users', filename) : null;
 
             const candidate = await User.findByPk(id, {
-                where: { role: 'user' },
+                where: { role: USER },
             });
 
             if (!candidate) {
@@ -164,7 +168,7 @@ class UserController {
 
     async makeAdmin(req, res, next) {
         try {
-            const user = await User.findOne({ where: { id: req.params.id, role: 'user' } });
+            const user = await User.findOne({ where: { id: req.params.id, role: USER } });
 
             if (!user) {
                 return next(createHttpError(404, 'User not found'));
@@ -191,7 +195,7 @@ class UserController {
                 return next(createHttpError(404, 'User not found :('));
             }
 
-            const count = await User.destroy({ where: { id: req.params.id, role: 'user' } });
+            const count = await User.destroy({ where: { id: req.params.id, role: USER } });
 
             if (!count) {
                 await transaction.rollback();

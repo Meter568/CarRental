@@ -74,7 +74,7 @@ function UserMenu() {
                         {(data.role === 'admin' || data.role === 'owner') && (
                             <MenuItem
                                 component={RouterLink}
-                                to="/admin-panel"
+                                to="/admin-panel/dashboard"
                                 onClick={handleUserMenuClose}
                             >
                                 Admin Panel

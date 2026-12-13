@@ -262,7 +262,7 @@ module.exports = {
             seats: 5,
             vin: 'VF1RFB006S6100007',
             license_plate: 'AM6789CX',
-            price_per_day: 200,
+            price_per_day: 70,
             image: 'audi_s8.png',
             description:
                 'The Audi S8 is a high-performance luxury sedan that combines elegant design, advanced technology, and exceptional comfort. It features a powerful 4.0-liter twin-turbocharged V8 petrol engine, an 8-speed automatic transmission, and quattro all-wheel drive. The spacious interior, premium materials, and sporty performance make it an excellent choice for both business trips and comfortable long-distance journeys.',
@@ -280,7 +280,7 @@ module.exports = {
             seats: 5,
             vin: 'WAUZZZ4N0SN100001',
             license_plate: 'AA1234BC',
-            price_per_day: 250,
+            price_per_day: 70,
             image: 'volkswagen_golf_gti.png',
             description:
                 'The Volkswagen Golf GTI is a sporty hatchback that combines modern design, practicality and dynamic performance. It features a 2.0-liter turbocharged TSI petrol engine, a 7-speed DSG automatic transmission and front-wheel drive. Its comfortable interior, advanced technology and sporty character make it suitable for everyday driving.',
@@ -298,7 +298,7 @@ module.exports = {
             seats: 4,
             vin: '1HGCV1F30SA100015',
             license_plate: 'BE1234XA',
-            price_per_day: 200,
+            price_per_day: 90,
             image: 'bmw_120d.png',
             description:
                 'The BMW 120d Convertible is a stylish compact luxury car that combines sporty design, comfort and practicality. It features a 2.0-liter turbocharged diesel engine, a 6-speed manual transmission and rear-wheel drive. Its retractable soft-top roof, comfortable interior and dynamic driving characteristics make it an enjoyable choice for everyday journeys.',
@@ -316,7 +316,7 @@ module.exports = {
             seats: 5,
             vin: 'JN1BJ1CV0SW100019',
             license_plate: 'BO7890KM',
-            price_per_day: 350,
+            price_per_day: 100,
             image: 'ford_f-150_lightning.png',
             description:
                 'The Ford F-150 Lightning is a powerful all-electric pickup truck that combines modern technology, practicality and impressive performance. It features dual electric motors, a 123 kWh battery, a single-speed automatic transmission and all-wheel drive. Its spacious interior, large cargo bed and electric powertrain make it suitable for everyday use and demanding transport needs.',
@@ -334,7 +334,7 @@ module.exports = {
             seats: 5,
             vin: '5YJ3E1EA0SF100014',
             license_plate: 'BC6789OP',
-            price_per_day: 300,
+            price_per_day: 85,
             image: 'nissan_qashqai.png',
             description:
                 'The Nissan Qashqai is a modern compact crossover that combines stylish design, practicality and driving comfort. It features a 1.3-liter turbocharged petrol mild-hybrid engine, a CVT automatic transmission and an efficient front-wheel-drive system. Its spacious interior, advanced safety technologies and comfortable ride make it suitable for both city driving and long-distance journeys.',

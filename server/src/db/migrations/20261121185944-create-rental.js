@@ -1,4 +1,9 @@
 'use strict';
+
+const { RENTAL_STATUS } = require('../../constants');
+
+const rentalStatus = Object.values(RENTAL_STATUS);
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
@@ -28,7 +33,7 @@ module.exports = {
                 onDelete: 'SET NULL',
             },
             status: {
-                type: Sequelize.ENUM('pending', 'confirmed', 'active', 'completed', 'cancelled'),
+                type: Sequelize.ENUM(...rentalStatus),
                 allowNull: false,
             },
             total_amount: {

@@ -1,6 +1,6 @@
 const createHttpError = require('http-errors');
 
-const { User, sequelize } = require('../../db/models');
+const { User } = require('../../db/models');
 const userService = require('../../services/userService');
 
 class UserController {
@@ -8,6 +8,16 @@ class UserController {
         try {
             const { email } = req.body;
             await userService.sendRegistrationCode(email);
+            return res.status(200).send({ sent: true });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async sendForgetPasswordCode(req, res, next) {
+        try {
+            const { email } = req.body;
+            await userService.sendForgetPasswordCode(email);
             return res.status(200).send({ sent: true });
         } catch (error) {
             next(error);
@@ -64,8 +74,17 @@ class UserController {
         }
     }
 
+    async forgetPassword(req, res, next) {
+        try {
+            const { email, code, password } = req.body;
+            await userService.forgetPassword(email, code, password);
+            return res.status(204).send();
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async updateUser(req, res, next) {
-        const t = await sequelize.transaction();
         try {
             const {
                 params: { id },
@@ -73,14 +92,11 @@ class UserController {
             } = req;
             const filename = req.file?.filename;
 
-            const updatedUser = await userService.updateAuthorizedUser(id, filename, body, t);
-
-            await t.commit();
+            const updatedUser = await userService.updateAuthorizedUser(id, filename, body);
 
             const { id: userId, fullName, email, phone, age, sex, image, role } = updatedUser;
             return res.status(200).send({ id: userId, fullName, email, phone, age, sex, image, role });
         } catch (error) {
-            if (!t.finished) await t.rollback();
             next(error);
         }
     }

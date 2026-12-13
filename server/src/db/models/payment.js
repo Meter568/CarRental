@@ -1,5 +1,10 @@
 'use strict';
 const { Model } = require('sequelize');
+const { PAYMENT_STATUS, PAYMENT_METHOD } = require('../../constants');
+
+const paymnetStatus = Object.values(PAYMENT_STATUS);
+const paymentMethod = Object.values(PAYMENT_METHOD);
+
 module.exports = (sequelize, DataTypes) => {
     class Payment extends Model {
         static associate(models) {
@@ -19,11 +24,11 @@ module.exports = (sequelize, DataTypes) => {
                 defaultValue: 'USD',
             },
             paymentMethod: {
-                type: DataTypes.ENUM('cash'),
+                type: DataTypes.ENUM(...paymentMethod),
                 allowNull: false,
             },
             status: {
-                type: DataTypes.ENUM('pending', 'succeeded', 'cancelled'),
+                type: DataTypes.ENUM(...paymnetStatus),
                 allowNull: false,
             },
             paidAt: DataTypes.DATE,
