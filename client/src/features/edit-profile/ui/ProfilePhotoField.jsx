@@ -1,11 +1,17 @@
 import { Avatar, Box, Stack, Typography } from '@mui/material';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
+import { toast } from 'react-hot-toast';
 
 function ProfilePhotoField({ fileInputRef, imageSource, setFieldValue }) {
     const handlePhotoSelect = (event, setFieldValue) => {
         const file = event.target.files?.[0];
 
         if (!file) {
+            return;
+        }
+        if (!/^image\/(png|jpeg|gif)$/.test(file.type)) {
+            event.target.value = '';
+            toast.error('Only PNG, JPEG and GIF photos are allowed.');
             return;
         }
 

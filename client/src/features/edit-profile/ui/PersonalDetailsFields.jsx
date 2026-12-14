@@ -43,10 +43,7 @@ function PersonalDetailsFields({ values, touched, errors, handleChange, handleBl
                         type="email"
                         name="email"
                         value={values.email}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        error={Boolean(touched.email && errors.email)}
-                        helperText={touched.email && errors.email ? errors.email : ' '}
+                        disabled
                     />
                 </Box>
                 <Box>

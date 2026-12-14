@@ -24,6 +24,16 @@ class UserController {
         }
     }
 
+    async sendChangeEmailCode(req, res, next) {
+        try {
+            const { id } = req.params;
+            await userService.sendChangeEmailCode(id);
+            return res.status(200).send({ sent: true });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async registration(req, res, next) {
         try {
             const { fullName, age, email, phone, sex, password, code } = req.body;
@@ -111,6 +121,21 @@ class UserController {
 
             const { id, fullName, email, phone, age, sex, image, role } = user;
             return res.status(200).send({ id, fullName, email, phone, age, sex, image, role });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async changeAuthorizedUserEmail(req, res, next) {
+        try {
+            const {
+                params: { id },
+                body,
+            } = req;
+
+            const updatedUser = await userService.changeAuthorizedUserEmail(id, body);
+            const { id: userId, fullName, email, phone, age, sex, image, role } = updatedUser;
+            return res.status(200).send({ id: userId, fullName, email, phone, age, sex, image, role });
         } catch (error) {
             next(error);
         }

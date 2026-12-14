@@ -18,5 +18,7 @@ router.post('/logout', userController.logout);
 router.post('/reset/send-code', userController.sendForgetPasswordCode);
 router.post('/reset', userController.forgetPassword);
 router.put('/update', auth, uploadUserImages.single('image'), userController.updateUser);
+router.post('/change-email/send-code', auth, userController.sendChangeEmailCode);
+router.post('/change-email', auth, userController.changeAuthorizedUserEmail);
 
 module.exports = router;

@@ -157,6 +157,23 @@ class MailService {
             `,
         });
     }
+
+    async sendCodeChangeEmail(to, code) {
+        await this.transporter.sendMail({
+            from: process.env.SMTP_USER,
+            to,
+            subject: 'CarRental change email',
+            text: `Your change email code is ${code}. It expires in 10 minutes`,
+            html: `
+                <div style="font-family: Arial, sans-serif">
+                    <h2>Change your email</h2>
+                    <p>Use this code to change your email:</p>
+                    <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px">${code}</div>
+                    <p>The code expires in 10 minutes.</p>
+                </div>
+            `,
+        });
+    }
 }
 
 module.exports = new MailService();

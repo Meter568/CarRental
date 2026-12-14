@@ -2,7 +2,7 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const createHttpError = require('http-errors');
 
-const { User, VerificationCode, sequelize } = require('../db/models');
+const { User, VerificationCode, sequelize, Sequelize } = require('../db/models');
 const mailService = require('./mailService');
 const tokenService = require('./tokenService');
 const UserDto = require('../dtos/userDto');
@@ -43,6 +43,24 @@ class UserService {
         const { code } = await VerificationCode.create({ email, code: randomCode, type, expiresAt });
 
         await mailService.sendCodeForgetPassword(email, code);
+    }
+
+    async sendChangeEmailCode(id) {
+        const candidate = await User.findByPk(id);
+
+        if (!candidate) {
+            throw createHttpError(404, 'User not found');
+        }
+
+        const email = candidate.email;
+        const randomCode = String(Math.floor(100000 + Math.random() * 900000));
+        const type = VERIFICATION_CODE_TYPES.EMAIL_CHANGE;
+        const expiresAt = Date.now() + 10 * 60 * 1000;
+
+        await VerificationCode.destroy({ where: { email, type } });
+        const { code } = await VerificationCode.create({ email, code: randomCode, type, expiresAt });
+
+        await mailService.sendCodeChangeEmail(email, code);
     }
 
     async registration(fullName, age, email, phone, sex, password, image, code) {
@@ -206,7 +224,7 @@ class UserService {
             }
 
             const oldImage = foundUser.image;
-            const allowedFields = ['fullName', 'email', 'phone', 'age', 'sex'];
+            const allowedFields = ['fullName', 'phone', 'age', 'sex'];
             const updates = Object.fromEntries(
                 allowedFields.filter((field) => Object.hasOwn(body, field)).map((field) => [field, body[field]]),
             );
@@ -223,12 +241,13 @@ class UserService {
                 throw createHttpError(404, 'User not found!');
             }
 
+            await t.commit();
+
             if (filename && oldImage && oldImage !== filename) {
                 const oldImagePath = path.resolve(staticPath, 'images', 'users', oldImage);
                 await deleteFile(oldImagePath);
             }
 
-            await t.commit();
             return updatedUser;
         } catch (error) {
             if (!t.finished) await t.rollback();
@@ -241,6 +260,78 @@ class UserService {
                     }
                 }
             }
+            throw error;
+        }
+    }
+
+    async changeAuthorizedUserEmail(id, body) {
+        const t = await sequelize.transaction();
+
+        try {
+            const foundUser = await User.findByPk(id, { transaction: t });
+
+            if (!foundUser) {
+                throw createHttpError(404, 'User not found!');
+            }
+
+            const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+            const code = typeof body?.code === 'string' ? body.code.trim() : '';
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                throw createHttpError(400, 'Enter a valid new email address');
+            }
+
+            if (!/^\d{6}$/.test(code)) {
+                throw createHttpError(400, 'Enter a valid 6-digit confirmation code');
+            }
+
+            if (email === String(foundUser.email).trim().toLowerCase()) {
+                throw createHttpError(400, 'New email must be different from the current email');
+            }
+
+            const emailOwner = await User.findOne({
+                where: { email: { [Sequelize.Op.iLike]: email } },
+                transaction: t,
+            });
+            if (emailOwner) {
+                throw createHttpError(409, 'User with this email already exists');
+            }
+
+            const pendingCode = await VerificationCode.findOne({
+                where: { email: foundUser.email, type: VERIFICATION_CODE_TYPES.EMAIL_CHANGE },
+                order: [['createdAt', 'DESC']],
+                transaction: t,
+            });
+
+            if (!pendingCode || pendingCode.expiresAt < Date.now()) {
+                await VerificationCode.destroy({
+                    where: { email: foundUser.email, type: VERIFICATION_CODE_TYPES.EMAIL_CHANGE },
+                    transaction: t,
+                });
+                throw createHttpError(400, 'The confirmation code has expired or was not sent');
+            }
+
+            if (pendingCode.code !== code) {
+                throw createHttpError(400, 'Invalid email change confirmation code');
+            }
+
+            const [count, [updatedUser]] = await User.update(
+                { email },
+                { where: { id }, returning: true, transaction: t },
+            );
+
+            if (count === 0 || !updatedUser) {
+                throw createHttpError(404, 'User not found!');
+            }
+
+            await VerificationCode.destroy({
+                where: { email: foundUser.email, type: VERIFICATION_CODE_TYPES.EMAIL_CHANGE },
+                transaction: t,
+            });
+            await t.commit();
+            return updatedUser;
+        } catch (error) {
+            if (!t.finished) await t.rollback();
             throw error;
         }
     }

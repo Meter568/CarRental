@@ -25,7 +25,11 @@ export const sendRegistrationCode = (email) => httpClient.post('/users/registrat
 
 export const sendForgetPasswordCode = (email) => httpClient.post('/users/reset/send-code', { email });
 
+export const sendChangeEmailCode = () => httpClient.post('/users/change-email/send-code');
+
 export const resetPassword = (body) => httpClient.post('/users/reset', body);
+
+export const changeEmail = (body) => httpClient.post('/users/change-email', body);
 
 export const refreshUser = () => httpClient.get('/users/refresh');
 

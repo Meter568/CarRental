@@ -11,6 +11,7 @@ import { profileSchema } from '../model/validationSchema';
 import ProfilePhotoField from './ProfilePhotoField';
 import PersonalDetailsFields from './PersonalDetailsFields';
 import ProfileSaveButton from './ProfileSaveButton';
+import EmailChangeSection from './EmailChangeSection';
 
 function ProfileForm() {
     const fileInputRef = useRef(null);
@@ -30,7 +31,7 @@ function ProfileForm() {
         }
 
         const formData = new FormData();
-        ['fullName', 'email', 'phone', 'age', 'sex'].forEach((field) => {
+        ['fullName', 'phone', 'age', 'sex'].forEach((field) => {
             formData.append(field, values[field]);
         });
 
@@ -79,6 +80,7 @@ function ProfileForm() {
                     dirty={dirty}
                     isSubmitting={isSubmitting}
                 />
+                <EmailChangeSection currentEmail={values.email} />
             </Form>
         );
     };
