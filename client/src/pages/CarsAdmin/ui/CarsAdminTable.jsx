@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 
 import { baseUrlStatic } from '../../../shared/config';
 import { DeleteCarButton } from '../../../features/delete-car';
+import ChangeAvailableCarCheckBox from '../../../features/change-available-car/ui/ChangeAvailableCarCheckBox';
 
 function CarsAdminTable({ cars, handleOpenEditForm, handleUpdated }) {
+    const [pendingCarId, setPendingCarId] = useState(null);
+
     return (
         <TableContainer
             component={Paper}
@@ -26,7 +30,7 @@ function CarsAdminTable({ cars, handleOpenEditForm, handleUpdated }) {
                             '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
                         }}
                     >
-                        <TableCell>Id</TableCell>
+                        <TableCell>Available</TableCell>
                         <TableCell>Image</TableCell>
                         <TableCell>Brand</TableCell>
                         <TableCell>Model</TableCell>
@@ -47,7 +51,13 @@ function CarsAdminTable({ cars, handleOpenEditForm, handleUpdated }) {
                             onClick={() => handleOpenEditForm(car)}
                             sx={{ cursor: 'pointer' }}
                         >
-                            <TableCell>{car.id}</TableCell>
+                            <TableCell>
+                                <ChangeAvailableCarCheckBox
+                                    car={car}
+                                    pendingCarId={pendingCarId}
+                                    setPendingCarId={setPendingCarId}
+                                />
+                            </TableCell>
                             <TableCell sx={{ display: 'flex', justifyContent: 'center' }}>
                                 {car.image && (
                                     <Box
@@ -78,6 +88,8 @@ function CarsAdminTable({ cars, handleOpenEditForm, handleUpdated }) {
                             >
                                 <DeleteCarButton
                                     car={car}
+                                    pendingCarId={pendingCarId}
+                                    setPendingCarId={setPendingCarId}
                                     onUpdated={handleUpdated}
                                 />
                             </TableCell>

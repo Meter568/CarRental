@@ -1,79 +1,27 @@
-export {
-    getCars,
-    getCarFilterOptions,
-    getTypes,
-    getFeaturedCars,
-    getCarById,
-    loginUser,
-    registerUser,
-    sendRegistrationCode,
-    sendForgetPasswordCode,
-    sendChangeEmailCode,
-    resetPassword,
-    changeEmail,
-    refreshUser,
-    getAuthorizedUser,
-    logoutUser,
-    updateUser,
-    getLocationsForSelect,
-    createRental,
-    getRentals,
-} from './instanceApi';
+export * from './auth/authApi';
 
-export {
-    getUsers,
-    createUser,
-    setUserBlocked,
-    deleteUser,
-    makeUserAdmin,
-    updateUserByAdmin,
-    getAdmins,
-    setAdminBlocked,
-    makeAdminUser,
-    deleteAdmin,
-    createAdmin,
-    updateAdminByOwner,
-    getCountries,
-    getCountriesForSelect,
-    createCountry,
-    updateCountry,
-    deleteCountry,
-    getBrands,
-    getBrandsForSelect,
-    createBrand,
-    updateBrand,
-    deleteBrand,
-    getEngines,
-    getEnginesForSelect,
-    createEngine,
-    updateEngine,
-    deleteEngine,
-    getTransmissions,
-    getTransmissionsForSelect,
-    createTransmission,
-    updateTransmission,
-    deleteTransmission,
-    getTypesForAdmin,
-    getTypesForSelect,
-    createType,
-    updateType,
-    deleteType,
-    getCarsForAdmin,
-    createCar,
-    updateCar,
-    deleteCar,
-    getLocations,
-    createLocation,
-    updateLocation,
-    deleteLocation,
-    getRentalsForAdmin,
-    changeRentalStatus,
-    changePaymentStatus,
-    deleteRental,
-    getTotalCountCars,
-    getTotalCountRentals,
-    getTotalCountPendingRentals,
-    getTotalCountConfirmedRentals,
-} from './instanceAdmin';
+export * from './profile/profileApi';
 
-export { createHttpClient, errorHandler } from './createHttpClient';
+export * from './users/usersAdminApi';
+
+export * from './admins/adminsAdminApi';
+
+export * from './rentals/rentalsApi';
+export * from './rentals/rentalsAdminApi';
+
+export * from './cars/carsApi';
+export * from './cars/carsAdminApi';
+
+export * from './types/typesApi';
+export * from './types/typesAdminApi';
+
+export * from './transmissions/transmissionsAdminApi';
+
+export * from './engines/enginesAdminApi';
+
+export * from './brands/brandsAdminApi';
+
+export * from './countries/countriesAdminApi';
+
+export * from './locations/locationsApi';
+export * from './locations/locationsAdminApi';

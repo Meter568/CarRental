@@ -23,7 +23,7 @@ function SkeletonCarsTableLoading({ count }) {
                             '& .MuiTableCell-root': { textAlign: 'center', fontWeight: 700 },
                         }}
                     >
-                        <TableCell>Id</TableCell>
+                        <TableCell>Available</TableCell>
                         <TableCell>Image</TableCell>
                         <TableCell>Brand</TableCell>
                         <TableCell>Model</TableCell>

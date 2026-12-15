@@ -7,6 +7,7 @@ export {
     setCarTransmission,
     getCarsAdminThunk,
     updateCarThunk,
+    changeAvailableCarThunk,
 } from './model/carSlice';
 
 export { initialValues } from './model/carFormInitialValues';

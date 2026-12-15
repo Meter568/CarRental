@@ -10,6 +10,7 @@ import SkeletonLoading from './SkeletonLoading';
 import PleaseSignIn from './PleaseSignIn';
 import Rentaled from './Rentaled';
 import CarOverview from './CarOverview';
+import NotAvailable from './NotAvailable';
 
 function CarPage() {
     const { id } = useParams();
@@ -81,6 +82,8 @@ function CarPage() {
                 <CarOverview car={car} />
                 {!isAuthenticated ? (
                     <PleaseSignIn />
+                ) : !car.isAvailable ? (
+                    <NotAvailable />
                 ) : car.rentedUntil ? (
                     <Rentaled rentedUntil={car.rentedUntil} />
                 ) : (

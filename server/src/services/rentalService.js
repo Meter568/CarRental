@@ -3,19 +3,18 @@ const createHttpError = require('http-errors');
 const { Rental, Payment, Car, User, Brand, Type, Location, sequelize, Sequelize } = require('../db/models');
 const mailService = require('./mailService');
 
-const {
-    RENTAL_STATUS,
-    PAYMENT_STATUS,
-    PAYMENT_METHOD,
-} = require('../constants');
+const { RENTAL_STATUS, PAYMENT_STATUS, PAYMENT_METHOD } = require('../constants');
 
 class RentalService {
     async createRental(userId, body) {
         const transaction = await sequelize.transaction();
 
         const { carId, locationId, pickUpDate, returnDate } = body;
+        const parsedCarId = Number(carId);
+        const parsedLocationId = Number(locationId);
 
-        if (!Number.isInteger(Number(carId)) || !Number.isInteger(Number(locationId))) {
+        if (!Number.isInteger(parsedCarId) || parsedCarId <= 0 ||
+            !Number.isInteger(parsedLocationId) || parsedLocationId <= 0) {
             await transaction.rollback();
             throw createHttpError(400, 'Car and pickup location are required');
         }
@@ -33,7 +32,7 @@ class RentalService {
             throw createHttpError(400, 'Return date must be after pickup date');
         }
 
-        const car = await Car.findByPk(Number(carId), {
+        const car = await Car.findByPk(parsedCarId, {
             transaction,
             include: [
                 { model: Brand, attributes: ['title'], required: false },
@@ -43,6 +42,11 @@ class RentalService {
         if (!car) {
             await transaction.rollback();
             throw createHttpError(404, 'Car not found');
+        }
+
+        if (!car.isAvailable) {
+            await transaction.rollback();
+            throw createHttpError(400, 'Car is not available');
         }
 
         const location = await Location.findByPk(Number(locationId), { transaction });

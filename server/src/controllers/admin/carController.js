@@ -169,6 +169,35 @@ class CarController {
         }
     }
 
+    async changeAvailable(req, res, next) {
+        try {
+            const {
+                params: { id },
+                body,
+            } = req;
+
+            const car = await Car.findByPk(id);
+
+            if (!car) {
+                return next(createHttpError(404, 'Car not found'));
+            }
+
+            const isAvailable =
+                body && typeof body === 'object' && !Array.isArray(body)
+                    ? body.isAvailable
+                    : body;
+
+            if (typeof isAvailable !== 'boolean') {
+                return next(createHttpError(400, 'isAvailable must be a boolean'));
+            }
+
+            await car.update({ isAvailable });
+            res.status(200).send({ id: car.id, isAvailable: car.isAvailable });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async deleteCar(req, res, next) {
         const t = await sequelize.transaction();
         try {

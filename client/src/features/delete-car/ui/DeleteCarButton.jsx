@@ -1,13 +1,10 @@
-import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { IconButton, Tooltip } from '@mui/material';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 
 import * as API from '../../../shared/api';
 
-function DeleteCarButton({ car, onUpdated }) {
-    const [pendingCarId, setPendingCarId] = useState(null);
-
+function DeleteCarButton({ car, pendingCarId, setPendingCarId, onUpdated }) {
     const handleDelete = async (car) => {
         if (window.confirm(`Delete ${car.brand} ${car.model}`)) {
             setPendingCarId(car.id);

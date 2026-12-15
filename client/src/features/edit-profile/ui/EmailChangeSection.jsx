@@ -64,14 +64,14 @@ function EmailChangeSection({ currentEmail }) {
             <Stack
                 direction={{ xs: 'column', sm: 'row' }}
                 spacing={2}
-                justifyContent="space-between"
-                alignItems={{ xs: 'stretch', sm: 'center' }}
+                sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' } }}
             >
                 <Box>
-                    <Typography sx={{ color: '#081627', fontWeight: 700 }}>
-                        Email address
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: '#6b7771', mt: 0.25 }}>
+                    <Typography sx={{ color: '#081627', fontWeight: 700 }}>Email address</Typography>
+                    <Typography
+                        variant="body2"
+                        sx={{ color: '#6b7771', mt: 0.25 }}
+                    >
                         Sent confirmation code to {currentEmail}
                     </Typography>
                 </Box>
@@ -114,8 +114,13 @@ function EmailChangeSection({ currentEmail }) {
                         name="emailChangeCode"
                         value={code}
                         onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                        inputProps={{ inputMode: 'numeric', maxLength: 6 }}
                         placeholder="000000"
+                        slotProps={{
+                            htmlInput: {
+                                inputMode: 'numeric',
+                                maxLength: 6,
+                            },
+                        }}
                     />
                     <TextField
                         fullWidth
@@ -125,7 +130,10 @@ function EmailChangeSection({ currentEmail }) {
                         value={newEmail}
                         onChange={(event) => setNewEmail(event.target.value)}
                     />
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+                    <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={1.5}
+                    >
                         <Button
                             variant="contained"
                             type="button"

@@ -23,4 +23,6 @@ router
 
 router.route('/count').get(carController.getTotalCountCars);
 
+router.patch('/:id/change-available', carController.changeAvailable);
+
 module.exports = router;

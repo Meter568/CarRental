@@ -266,6 +266,7 @@ module.exports = {
             image: 'audi_s8.png',
             description:
                 'The Audi S8 is a high-performance luxury sedan that combines elegant design, advanced technology, and exceptional comfort. It features a powerful 4.0-liter twin-turbocharged V8 petrol engine, an 8-speed automatic transmission, and quattro all-wheel drive. The spacious interior, premium materials, and sporty performance make it an excellent choice for both business trips and comfortable long-distance journeys.',
+            is_available: true,
             created_at: new Date(),
             updated_at: new Date(),
         },
@@ -284,6 +285,7 @@ module.exports = {
             image: 'volkswagen_golf_gti.png',
             description:
                 'The Volkswagen Golf GTI is a sporty hatchback that combines modern design, practicality and dynamic performance. It features a 2.0-liter turbocharged TSI petrol engine, a 7-speed DSG automatic transmission and front-wheel drive. Its comfortable interior, advanced technology and sporty character make it suitable for everyday driving.',
+            is_available: true,
             created_at: new Date(),
             updated_at: new Date(),
         },
@@ -302,6 +304,7 @@ module.exports = {
             image: 'bmw_120d.png',
             description:
                 'The BMW 120d Convertible is a stylish compact luxury car that combines sporty design, comfort and practicality. It features a 2.0-liter turbocharged diesel engine, a 6-speed manual transmission and rear-wheel drive. Its retractable soft-top roof, comfortable interior and dynamic driving characteristics make it an enjoyable choice for everyday journeys.',
+            is_available: true,
             created_at: new Date(),
             updated_at: new Date(),
         },
@@ -320,6 +323,7 @@ module.exports = {
             image: 'ford_f-150_lightning.png',
             description:
                 'The Ford F-150 Lightning is a powerful all-electric pickup truck that combines modern technology, practicality and impressive performance. It features dual electric motors, a 123 kWh battery, a single-speed automatic transmission and all-wheel drive. Its spacious interior, large cargo bed and electric powertrain make it suitable for everyday use and demanding transport needs.',
+            is_available: true,
             created_at: new Date(),
             updated_at: new Date(),
         },
@@ -338,6 +342,7 @@ module.exports = {
             image: 'nissan_qashqai.png',
             description:
                 'The Nissan Qashqai is a modern compact crossover that combines stylish design, practicality and driving comfort. It features a 1.3-liter turbocharged petrol mild-hybrid engine, a CVT automatic transmission and an efficient front-wheel-drive system. Its spacious interior, advanced safety technologies and comfortable ride make it suitable for both city driving and long-distance journeys.',
+            is_available: false,
             created_at: new Date(),
             updated_at: new Date(),
         },

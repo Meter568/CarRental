@@ -12,6 +12,8 @@ function CarCard({ car }) {
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
+                height: 'fit-content',
+                alignSelf: 'start',
                 overflow: 'hidden',
                 border: '1px solid',
                 borderColor: 'divider',

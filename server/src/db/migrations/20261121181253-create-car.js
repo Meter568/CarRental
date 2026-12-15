@@ -81,6 +81,10 @@ module.exports = {
             description: {
                 type: Sequelize.TEXT,
             },
+            is_available: {
+                type: Sequelize.BOOLEAN,
+                defaultValue: true,
+            },
             created_at: {
                 allowNull: false,
                 type: Sequelize.DATE,

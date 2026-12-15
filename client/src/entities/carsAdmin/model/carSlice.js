@@ -36,6 +36,18 @@ export const getCarsAdminThunk = createAsyncThunk(
     },
 );
 
+export const changeAvailableCarThunk = createAsyncThunk(
+    `${CAR_ADMIN_SLICE_NAME}/changeAvailableCar`,
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await API.changeAvailableCar(payload.id, { isAvailable: payload.isAvailable });
+            return data;
+        } catch (error) {
+            return rejectWithValue(error.message || 'Can not change available car');
+        }
+    },
+);
+
 export const updateCarThunk = createAsyncThunk(
     `${CAR_ADMIN_SLICE_NAME}/updateCar`,
     async ({ id, formData }, { rejectWithValue }) => {
@@ -86,6 +98,13 @@ const carAdminSlice = createSlice({
             state.total = payload.total;
         });
         builder.addCase(getCarsAdminThunk.rejected, setError);
+
+        builder.addCase(changeAvailableCarThunk.pending, setFetching);
+        builder.addCase(changeAvailableCarThunk.fulfilled, (state, { payload }) => {
+            state.cars = state.cars.map((c) => (c.id === payload.id ? { ...c, isAvailable: payload.isAvailable } : c));
+            state.isFetching = false;
+        });
+        builder.addCase(changeAvailableCarThunk.rejected, setError);
 
         builder.addCase(updateCarThunk.pending, setFetching);
         builder.addCase(updateCarThunk.fulfilled, (state, { payload }) => {

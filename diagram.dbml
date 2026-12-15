@@ -28,7 +28,7 @@ Table cars [headercolor: #175e7a] {
 	year integer [ not null ]
 	color varchar(100) [ not null ]
 	engine_id integer [ not null ]
-	transmission_type varchar(255) [ not null ]
+	transmission_id integer [ not null ]
 	seats integer [ not null ]
 	vin varchar(17) [ not null, unique ]
 	license_plate varchar(20) [ not null, unique ]
@@ -55,7 +55,7 @@ Table locations [headercolor: #175e7a] {
 	id integer [ pk, increment, not null ]
 	city varchar(255) [ not null ]
 	street varchar(255) [ not null ]
-	building_number integer [ not null ]
+	building_number varchar(255) [ not null ]
 	created_at timestamp [ not null ]
 	updated_at timestamp [ not null ]
 }
@@ -65,9 +65,9 @@ Table rentals [headercolor: #175e7a] {
 	user_id integer [ not null ]
 	car_id integer [ not null ]
 	status varchar(255) [ not null ]
-	total_amount decimal(10,2) [ not null ]
+	total_price decimal(10,2) [ not null ]
 	location_id integer [ not null ]
-	pick_up_date timestamp [ not null ]
+	pickup_date timestamp [ not null ]
 	return_date timestamp [ not null ]
 	updated_at timestamp [ not null ]
 	created_at timestamp [ not null ]
@@ -90,7 +90,6 @@ Table payments [headercolor: #175e7a] {
 	amount decimal(10,2) [ not null ]
 	currency varchar(3) [ not null ]
 	payment_method varchar(255) [ not null ]
-	stripe_payment_intent_id varchar(255) [ unique ]
 	status varchar(255) [ not null ]
 	paid_at timestamp
 	created_at timestamp [ not null ]
@@ -102,6 +101,21 @@ Table engines [headercolor: #175e7a] {
 	title varchar(255) [ not null, unique ]
 	created_at timestamp [ not null ]
 	updated_at timestamp [ not null ]
+}
+
+Table transmissions [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	title varchar(255) [ not null, unique ]
+	created_at timestamp [ not null ]
+	updated_at timestamp [ not null ]
+}
+
+Table tokens [headercolor: #175e7a] {
+	id integer [ pk, increment, not null ]
+	user_id integer [ not null ]
+	refresh_token varchar(255)
+	created_at timestamp
+	updated_at timestamp
 }
 
 Ref fk_brand_country_id_country {
@@ -134,4 +148,12 @@ Ref fk_rentals_id_payments {
 
 Ref fk_locations_id_rentals {
 	locations.id < rentals.location_id [ delete: no action, update: no action ]
+}
+
+Ref fk_transmissions_id_cars {
+	transmissions.id < cars.transmission_id [ delete: no action, update: no action ]
+}
+
+Ref fk_users_id_tokens {
+	users.id < tokens.user_id [ delete: no action, update: no action ]
 }
