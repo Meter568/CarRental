@@ -5,6 +5,7 @@ important.txt
 !.gitignore
 !.sequelizerc
 !.oxlintrc.json
+!.dockerignore
 
 server/public/images/users/*
 !server/public/images/users/Burzhuy_Ananasovich.png

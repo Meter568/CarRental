@@ -65,7 +65,7 @@ function TypesList() {
                         color="error"
                         role="alert"
                     >
-                        {errorType.message || 'Failed to load categories.'}
+                        {error.message || 'Failed to load categories.'}
                     </Typography>
                 ) : (
                     types.map((t) => (
